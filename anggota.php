@@ -198,6 +198,19 @@ while ($data = mysqli_fetch_assoc($query)) {
 <td><?php echo $data['nama']; ?></td>
 <td><?php echo $data['jabatan']; ?></td>
 <td>
+    <button class="btn btn-success btn-sm me-1 edit-button"
+            data-bs-toggle="modal"
+            data-bs-target="#editDataModal"
+            data-id_anggota="<?php echo $data['id_anggota']; ?>"
+            data-nim="<?php  echo $data['nim']; ?>"
+            data-nama="<?php  echo $data['nama']; ?>"
+            data-jabatan="<?php  echo $data['jabatan']; ?>">
+        <i class="fas fa-edit"></i>Edit
+    </button>
+   <a href="hapus_anggota.php?id_anggota=<?php echo $data['id_anggota']; ?>"
+   class="btn btn-danger btn-sm">
+    <i class="fas fa-trash-alt"></i> Delete
+</a>
 </td>
 </tr>
 <?php
@@ -242,6 +255,69 @@ while ($data = mysqli_fetch_assoc($query)) {
 </table>
 </div> 
 
+ 
+<!-- Modal Edit Data -->
+<div class="modal fade" id="editDataModal" tabindex="-1" aria-labelledby="editDataLabel" aria-hidden="true">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-header">
+<h5 class="modal-title" id="editDataLabel">Edit Data Anggota</h5>
+<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+<div class="modal-body">
+<form action="ubah_anggota.php" method="POST">
+<input type="hidden" id="edit-id_anggota" name="id_anggota">
+<div class="mb-3">
+<label for="edit-nim" class="form-label">NIM</label>
+<input type="text" class="form-control" id="edit-nim" name="nim" required>
+</div>
+<div class="mb-3">
+<label for="edit-nama" class="form-label">Nama</label>
+<input type="text" class="form-control" id="edit-nama" name="nama" required>
+</div>
+<div class="mb-3">
+<label for="edit-jabatan" class="form-label">Jabatan</label>
+<input type="text" class="form-control" id="edit-jabatan" name="jabatan" required>
+</div>
+<button type="submit" class="btn btn-primary">Update</button>
+</form>
+</div>
+</div>
+</div>
+</div>
+</tbody>
+</table>
+</div>
+
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    
+document.addEventListener("DOMContentLoaded", function() {
+
+    const editButtons = document.querySelectorAll('.edit-button');
+
+    editButtons.forEach(button => {
+
+        button.addEventListener('click', function() {
+
+            const id_anggota = this.getAttribute('data-id_anggota');
+            const nim = this.getAttribute('data-nim');
+            const nama = this.getAttribute('data-nama');
+            const jabatan = this.getAttribute('data-jabatan');
+
+            document.getElementById('edit-id_anggota').value = id_anggota;
+            document.getElementById('edit-nim').value = nim;
+            document.getElementById('edit-nama').value = nama;
+            document.getElementById('edit-jabatan').value = jabatan;
+
+        });
+
+    });
+
+});
+
+    
+</script>
 </body>
 </html>
