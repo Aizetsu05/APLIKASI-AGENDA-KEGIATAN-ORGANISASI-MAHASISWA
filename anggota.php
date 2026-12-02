@@ -1,3 +1,80 @@
+include 'koneksi.php';
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['aksi'])) {
+
+    // TAMBAH ANGGOTA
+    if ($_POST['aksi'] == 'tambah') {
+        $nim = trim($_POST['nim']);
+        $nama = trim($_POST['nama']);
+        $jabatan = trim($_POST['jabatan']);
+
+        $query = mysqli_prepare($koneksi,
+            "INSERT INTO anggota (nim, nama, jabatan) VALUES (?, ?, ?)"
+        );
+        mysqli_stmt_bind_param($query, "sss", $nim, $nama, $jabatan);
+        mysqli_stmt_execute($query);
+
+        header("Location: anggota.php");
+        exit;
+    }
+
+    // EDIT ANGGOTA
+    elseif ($_POST['aksi'] == 'edit') {
+        $id = (int) $_POST['id_anggota'];
+        $nim = trim($_POST['nim']);
+        $nama = trim($_POST['nama']);
+        $jabatan = trim($_POST['jabatan']);
+
+        $query = mysqli_prepare($koneksi,
+            "UPDATE anggota SET nim=?, nama=?, jabatan=? WHERE id_anggota=?"
+        );
+        mysqli_stmt_bind_param($query, "sssi", $nim, $nama, $jabatan, $id);
+        mysqli_stmt_execute($query);
+
+        header("Location: anggota.php");
+        exit;
+    }
+
+    // HAPUS ANGGOTA
+    elseif ($_POST['aksi'] == 'hapus') {
+        $id = (int) $_POST['id_anggota'];
+
+        // Cek apakah anggota masih menjadi PIC kegiatan
+        $cek1 = mysqli_prepare($koneksi,
+            "SELECT id_pic FROM kegiatan WHERE id_pic=? LIMIT 1"
+        );
+        mysqli_stmt_bind_param($cek1, "i", $id);
+        mysqli_stmt_execute($cek1);
+        $hasil1 = mysqli_stmt_get_result($cek1);
+
+        // Cek apakah anggota masih terdaftar sebagai peserta
+        $cek2 = mysqli_prepare($koneksi,
+            "SELECT id_anggota FROM peserta_kegiatan WHERE id_anggota=? LIMIT 1"
+        );
+        mysqli_stmt_bind_param($cek2, "i", $id);
+        mysqli_stmt_execute($cek2);
+        $hasil2 = mysqli_stmt_get_result($cek2);
+
+        if (mysqli_num_rows($hasil1) > 0 || mysqli_num_rows($hasil2) > 0) {
+            echo "<script>
+                alert('Anggota masih terhubung dengan kegiatan atau peserta.');
+                window.location='anggota.php';
+            </script>";
+            exit;
+        }
+
+        $hapus = mysqli_prepare($koneksi,
+            "DELETE FROM anggota WHERE id_anggota=?"
+        );
+        mysqli_stmt_bind_param($hapus, "i", $id);
+        mysqli_stmt_execute($hapus);
+
+        header("Location: anggota.php");
+        exit;
+    }
+}
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -46,6 +123,15 @@
             background: linear-gradient(to right, #8fdee4, #13d123);
         }
         
+       
+    body { background: #f3f5fa; font-family: "Segoe UI", system-ui, sans-serif; }
+    .page-head { background: #2b3a8c; color: #fff; border-radius: .75rem; }
+    .stat-icon { width: 46px; height: 46px; border-radius: .6rem; display: grid; place-items: center; font-size: 1.3rem; }
+    .date-box { min-width: 64px; text-align: center; border-radius: .6rem; background: #eef0fa; color: #2b3a8c; padding: .5rem .25rem; line-height: 1.1; }
+    .date-box .d { font-size: 1.5rem; font-weight: 700; }
+    .agenda-item { border-left: 4px solid var(--c, #2b3a8c); }
+    .nav-pills .nav-link { color: #2b3a8c; }
+    .nav-pills .nav-link.active { background: #2b3a8c; color: #fff; }
     </style>
 </head>
 
@@ -54,7 +140,8 @@
     <nav class="navbar navbar-expand-lg navbar-dark">
        
 
-            <a class="navbar-brand fw-bold text-black d-flex align-items-center gap-2"  <div class="container-fluid">
+             <div class="container-fluid">  
+            <a class="navbar-brand fw-bold text-black d-flex align-items-center gap-2"> 
                   <div style="width:55px; height:55px; border-radius:50%; overflow:hidden;">
         <img src="WhatsApp Image 2026-10-20 at 18.41.41.jpeg"
              style="width:100%; height:100%; object-fit:cover; transform:scale(1.1);"
@@ -66,7 +153,7 @@
                 
             </button>
             <input class="form-control" type="search" name="cari" id="cari" list="saran"
-                 placeholder="Cari kategori..." aria-label="Cari kegiatan" autocomplete="off">
+                 placeholder="Cari anggota..." aria-label="Cari anggota" autocomplete="off">
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
@@ -98,19 +185,19 @@
                     <a  href="dashboard.html"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a>
                 </li>
                 <li class="nav-item">
-                    <a  href="Kategori.html"><i class="fas fa-box me-2"></i> Kategori</a>
+                    <a  href="Kategori.php"><i class="fas fa-box me-2"></i> Kategori</a>
                 </li>
                 <li class="nav-item">
-                    <a href="kegiatan.html"><i class="fas fa-calendar-alt me-2"></i> Kegiatan</a>
+                    <a href="kegiatan.php"><i class="fas fa-calendar-alt me-2"></i> Kegiatan</a>
                 </li>
                 <li class="nav-item">
                     <a href="Laporan.html"><i class="fas fa-clipboard-list me-2"></i> Laporan</a>
                 </li>
                 <li class="nav-item">
-                    <a class="active" href="anggota.html"><i class="fas fa-users me-2"></i> Anggota</a>
+                    <a class="active" href="anggota.php"><i class="fas fa-users me-2"></i> Anggota</a>
                 </li>
                 <li class="nav-item">
-                    <a href="kelolapeserta.html"><i class="fas fa-user-check me-2"></i> Kelola Peserta</a>
+                    <a href="kelolapeserta.php"><i class="fas fa-user-check me-2"></i> Kelola Peserta</a>
                 </li>
                 <li class="nav-item">
                     <a href="about.htmL"><i class="fas fa-store me-2"></i> About</a>
@@ -118,43 +205,6 @@
             </ul>
         </div>
 
-        <!-- Main Content -->
- 
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Agenda Kegiatan Organisasi Mahasiswa</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <style>
-    :root { --bs-primary: #2b3a8c; --bs-primary-rgb: 43,58,140; --teal: #1f9d8a; }
-    body { background: #f3f5fa; font-family: "Segoe UI", system-ui, sans-serif; }
-    .btn-primary { --bs-btn-bg:#2b3a8c; --bs-btn-border-color:#2b3a8c; --bs-btn-hover-bg:#222f72; --bs-btn-hover-border-color:#222f72; --bs-btn-active-bg:#1c275f; }
-    .page-head { background: #2b3a8c; color: #fff; border-radius: .75rem; }
-    .stat-icon { width: 46px; height: 46px; border-radius: .6rem; display: grid; place-items: center; font-size: 1.3rem; }
-    .date-box { min-width: 64px; text-align: center; border-radius: .6rem; background: #eef0fa; color: #2b3a8c; padding: .5rem .25rem; line-height: 1.1; }
-    .date-box .d { font-size: 1.5rem; font-weight: 700; }
-    .agenda-item { border-left: 4px solid var(--c, #2b3a8c); }
-    .nav-pills .nav-link { color: #2b3a8c; }
-    .nav-pills .nav-link.active { background: #2b3a8c; color: #fff; }
-  </style>
-</head>
-<body>
-
-
-<!-- MAIN CONTENT -->
-<main class="container py-4">
-
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kategori Kegiatan</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
 
 <!-- MAIN CONTENT: ANGGOTA -->
 <main class="container py-4">
@@ -207,21 +257,34 @@ while ($data = mysqli_fetch_assoc($query)) {
             data-jabatan="<?php  echo $data['jabatan']; ?>">
         <i class="fas fa-edit"></i>Edit
     </button>
-   <a href="hapus_anggota.php?id_anggota=<?php echo $data['id_anggota']; ?>"
-   class="btn btn-danger btn-sm">
-    <i class="fas fa-trash-alt"></i> Delete
-</a>
+   <form action="anggota.php" method="POST" class="d-inline"
+      onsubmit="return confirm('Yakin ingin menghapus anggota ini?')">
+
+    <input type="hidden" name="aksi" value="hapus">
+    <input type="hidden" name="id_anggota"
+           value="<?php echo $data['id_anggota']; ?>">
+
+    <button type="submit" class="btn btn-danger btn-sm">
+        <i class="fas fa-trash-alt"></i> Delete
+    </button>
+</form>
 </td>
 </tr>
 <?php
 }
 ?>
+</tbody>
+</table>
+</div>
+</div>
+</div>
 
 <!-- MODAL TAMBAH ANGGOTA -->
 <div class="modal fade" id="tambahDataModal" tabindex="-1" aria-labelledby="tambahDatalabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-       <form action="tambah_anggota.php" method="POST">
+       <form action="anggota.php" method="POST">
+        <input type="hidden" name="aksi" value="tambah">
       <div class="modal-header">
         <h2 class="modal-title h5" id="tambahDataLabel">Tambah Anggota</h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
@@ -245,8 +308,8 @@ while ($data = mysqli_fetch_assoc($query)) {
       <div class="modal-footer">
         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
         <button type="submit" class="btn btn-primary">Simpan Anggota</button>
-        </div>
-        </form>
+    </div>
+    </form>
       </div>
     </div>
   </div>
@@ -265,7 +328,8 @@ while ($data = mysqli_fetch_assoc($query)) {
 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 </div>
 <div class="modal-body">
-<form action="ubah_anggota.php" method="POST">
+<form action="anggota.php" method="POST">
+<input type="hidden" name="aksi" value="edit">
 <input type="hidden" id="edit-id_anggota" name="id_anggota">
 <div class="mb-3">
 <label for="edit-nim" class="form-label">NIM</label>
@@ -285,9 +349,7 @@ while ($data = mysqli_fetch_assoc($query)) {
 </div>
 </div>
 </div>
-</tbody>
-</table>
-</div>
+
 
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
