@@ -9,6 +9,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     
     <style>
         body {
@@ -48,22 +49,33 @@
         .sidebar a.active {
             background: linear-gradient(to right, #8fdee4, #13d123);
         }
+
+          :root { --bs-primary: #2b3a8c; --bs-primary-rgb: 43,58,140; --teal: #1f9d8a; }
+    body { background: #f3f5fa; font-family: "Segoe UI", system-ui, sans-serif; }
+    .page-head { background: #2b3a8c; color: #fff; border-radius: .75rem; }
+    .stat-icon { width: 46px; height: 46px; border-radius: .6rem; display: grid; place-items: center; font-size: 1.3rem; }
+    .date-box { min-width: 64px; text-align: center; border-radius: .6rem; background: #eef0fa; color: #2b3a8c; padding: .5rem .25rem; line-height: 1.1; }
+    .date-box .d { font-size: 1.5rem; font-weight: 700; }
+    .agenda-item { border-left: 4px solid var(--c, #2b3a8c); }
+    .nav-pills .nav-link { color: #2b3a8c; }
+    .nav-pills .nav-link.active { background: #2b3a8c; color: #fff; }
+ 
         
     </style>
 </head>
 
 <body>
 <!-- NAVBAR -->
-    <nav class="navbar navbar-expand-lg navbar-dark">
+   <nav class="navbar navbar-expand-lg navbar-dark">
        
-
-            <a class="navbar-brand fw-bold text-black d-flex align-items-center gap-2 "  <div class="container-fluid">
+                <div class="container-fluid">
+            <a class="navbar-brand fw-bold text-black d-flex align-items-center gap-2" >
+            
                   <div style="width:55px; height:55px; border-radius:50%; overflow:hidden;">
         <img src="WhatsApp Image 2026-10-20 at 18.41.41.jpeg"
              style="width:100%; height:100%; object-fit:cover; transform:scale(1.1);"
              alt="Logo Aizetsu">
       </div><strong> Agenda Kegiatan Organisasi Mahasiswa</strong></a>
-
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
                 
@@ -121,40 +133,7 @@
             </ul>
         </div>
 
-        <!-- Main Content -->
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Agenda Kegiatan Organisasi Mahasiswa</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <style>
-    :root { --bs-primary: #2b3a8c; --bs-primary-rgb: 43,58,140; --teal: #1f9d8a; }
-    body { background: #f3f5fa; font-family: "Segoe UI", system-ui, sans-serif; }
-    .btn-primary { --bs-btn-bg:#2b3a8c; --bs-btn-border-color:#2b3a8c; --bs-btn-hover-bg:#222f72; --bs-btn-hover-border-color:#222f72; --bs-btn-active-bg:#1c275f; }
-    .page-head { background: #2b3a8c; color: #fff; border-radius: .75rem; }
-    .stat-icon { width: 46px; height: 46px; border-radius: .6rem; display: grid; place-items: center; font-size: 1.3rem; }
-    .date-box { min-width: 64px; text-align: center; border-radius: .6rem; background: #eef0fa; color: #2b3a8c; padding: .5rem .25rem; line-height: 1.1; }
-    .date-box .d { font-size: 1.5rem; font-weight: 700; }
-    .agenda-item { border-left: 4px solid var(--c, #2b3a8c); }
-    .nav-pills .nav-link { color: #2b3a8c; }
-    .nav-pills .nav-link.active { background: #2b3a8c; color: #fff; }
-  </style>
-</head>
-<body>
 
-
-<!-- MAIN CONTENT -->
-<main class="container py-4">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kategori Kegiatan</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
 
 <!-- MAIN CONTENT: KATEGORI -->
 <main class="container py-4">
@@ -198,7 +177,7 @@ $query = mysqli_query($koneksi, "
 
 while ($data = mysqli_fetch_assoc($query))  {
             ?>
-            <tr>
+            <tr class="baris-kategori">
               <td><?php echo $no++; ?></td>
               <td><?php echo $data['nama_kategori']; ?></td>
               <td><?php echo $data['deskripsi']; ?></td>
@@ -225,6 +204,19 @@ while ($data = mysqli_fetch_assoc($query))  {
 <?php
 }
 ?>
+<?php if (mysqli_num_rows($query) == 0) { ?>
+<tr>
+    <td colspan="5" class="text-center py-3">
+        Belum ada kategori.
+    </td>
+</tr>
+<?php } ?>
+
+<tr id="dataTidakDitemukan" style="display: none;">
+    <td colspan="5" class="text-center text-muted">
+        Data tidak ditemukan
+    </td>
+</tr>
                 
 
 <!-- MODAL TAMBAH KATEGORI -->
@@ -307,7 +299,37 @@ document.addEventListener("DOMContentLoaded", function() {
         });
 
     });
+const inputCari = document.getElementById('cari');
+const barisKategori = document.querySelectorAll('.baris-kategori');
+const pesan = document.getElementById('dataTidakDitemukan');
 
+inputCari.addEventListener('input', function() {
+
+    const keyword = inputCari.value.toLowerCase();
+
+    barisKategori.forEach(baris => {
+
+        const nama = baris.cells[1].textContent.toLowerCase();
+        const deskripsi = baris.cells[2].textContent.toLowerCase();
+
+        if (
+            nama.includes(keyword) ||
+            deskripsi.includes(keyword)
+        ) {
+            baris.style.display = "";
+        } else {
+            baris.style.display = "none";
+        }
+
+    });
+
+    const adaData = Array.from(barisKategori).some(baris =>
+        baris.style.display !== "none"
+    );
+
+    pesan.style.display = adaData ? "none" : "";
+
+});
 });
     
 </script>

@@ -8,8 +8,9 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     
-    <style>
+   <style>
         body {
             background-color: #f8f9fa;
         }
@@ -23,7 +24,7 @@
             color: rgb(0, 0, 0);
         }
         .sidebar a {
-            color: rgb(0, 0, 0);
+            color: rgb(0, 0, 0);;
             text-decoration: none;
             padding: 12px 15px;
             display: flex;
@@ -32,6 +33,7 @@
             white-space: nowrap;
             font-size: 16px;
             border-radius: 4px;
+
         }
         .sidebar a i {
         width: 22px;
@@ -44,18 +46,16 @@
             background: linear-gradient(to right, #8fdee4, #13d123);
         }
         
-    body { background-color: #f8f9fa; }
-    .navbar { background: #06e99d; }
-    .sidebar { min-height: calc(100vh - 56px); width: 240px; flex-shrink: 0; background-color: #06e99d; color: #000; }
-    .sidebar a { color: #000; text-decoration: none; padding: 12px 15px; display: block; border-radius: 4px; }
-    .sidebar a:hover,
-    .sidebar a.active { background: linear-gradient(to right, #8fdee4, #13d123); }
-    .btn-primary {
-      --bs-btn-bg: #0d6efd; --bs-btn-border-color: #0d6efd;
-      --bs-btn-hover-bg: #0b5ed7; --bs-btn-hover-border-color: #0b5ed7;
-      --bs-btn-active-bg: #0a58ca; --bs-btn-active-border-color: #0a58ca;
-    }
-  </style>
+       
+    body { background: #f3f5fa; font-family: "Segoe UI", system-ui, sans-serif; }
+    .page-head { background: #2b3a8c; color: #fff; border-radius: .75rem; }
+    .stat-icon { width: 46px; height: 46px; border-radius: .6rem; display: grid; place-items: center; font-size: 1.3rem; }
+    .date-box { min-width: 64px; text-align: center; border-radius: .6rem; background: #eef0fa; color: #2b3a8c; padding: .5rem .25rem; line-height: 1.1; }
+    .date-box .d { font-size: 1.5rem; font-weight: 700; }
+    .agenda-item { border-left: 4px solid var(--c, #2b3a8c); }
+    .nav-pills .nav-link { color: #2b3a8c; }
+    .nav-pills .nav-link.active { background: #2b3a8c; color: #fff; }
+    </style>
 </head>
 
 <body>
@@ -63,16 +63,16 @@
   <!-- NAVBAR -->
   <nav class="navbar navbar-expand-lg navbar-dark">
     <div class="container-fluid">
-
-      <a class="navbar-brand fw-bold text-black d-flex align-items-center gap-2" href="dashboard.html">
-        <span style="width:55px; height:55px; border-radius:50%; overflow:hidden; display:inline-block;">
-          <img src="WhatsApp Image 2026-10-20 at 18.41.41.jpeg"
-               style="width:100%; height:100%; object-fit:cover; transform:scale(1.1);"
-               alt="Logo Aizetsu">
-        </span>
-        Agenda Kegiatan Organisasi Mahasiswa
-      </a>
-
+            <a class="navbar-brand fw-bold text-black d-flex align-items-center gap-2 " href="#">
+                  <div style="width:55px; height:55px; border-radius:50%; overflow:hidden;">
+        <img src="WhatsApp Image 2026-10-20 at 18.41.41.jpeg"
+             style="width:100%; height:100%; object-fit:cover; transform:scale(1.1);"
+             alt="Logo Aizetsu">
+      </div><strong> Agenda Kegiatan Organisasi Mahasiswa</strong></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+                
+            </button>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
               aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
@@ -122,7 +122,7 @@
     </div>
 
     <!-- KONTEN UTAMA -->
-    <main class="flex-grow-1 p-4" style="min-width:0;">
+    <main class="container py-4">
 
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
@@ -133,6 +133,7 @@
           <i class="fas fa-plus me-1"></i>Tambah kegiatan
         </button>
       </div>
+
 
       
   <div class="card border-0 shadow-sm">
@@ -439,9 +440,9 @@ document.addEventListener("DOMContentLoaded", function() {
             document.getElementById('edit-id_pic').value = id_pic;
             document.getElementById('edit-nama').value = nama;
             document.getElementById('edit-tanggal').value = tanggal;
-            document.GetElementById('edit-jam').value = jam;
-            document.GetElementById('edit-lokasi').value = lokasi;
-            document.GetElementById('edit-deskripsi').value = deskripsi;
+            document.getElementById('edit-jam').value = jam;
+            document.getElementById('edit-lokasi').value = lokasi;
+            document.getElementById('edit-deskripsi').value = deskripsi;
 
         });
 

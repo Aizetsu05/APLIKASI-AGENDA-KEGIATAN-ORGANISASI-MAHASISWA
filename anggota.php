@@ -46,6 +46,18 @@
             background: linear-gradient(to right, #8fdee4, #13d123);
         }
         
+            :root { --bs-primary: #2b3a8c; --bs-primary-rgb: 43,58,140; --teal: #1f9d8a; }
+    body { background: #f3f5fa; font-family: "Segoe UI", system-ui, sans-serif; }
+    .page-head { background: #2b3a8c; color: #fff; border-radius: .75rem; }
+    .stat-icon { width: 46px; height: 46px; border-radius: .6rem; display: grid; place-items: center; font-size: 1.3rem; }
+    .date-box { min-width: 64px; text-align: center; border-radius: .6rem; background: #eef0fa; color: #2b3a8c; padding: .5rem .25rem; line-height: 1.1; }
+    .date-box .d { font-size: 1.5rem; font-weight: 700; }
+    .agenda-item { border-left: 4px solid var(--c, #2b3a8c); }
+    .nav-pills .nav-link { color: #2b3a8c; }
+    .nav-pills .nav-link.active { background: #2b3a8c; color: #fff; }
+ 
+
+
     </style>
 </head>
 
@@ -53,20 +65,20 @@
 
     <nav class="navbar navbar-expand-lg navbar-dark">
        
-
-            <a class="navbar-brand fw-bold text-black d-flex align-items-center gap-2"  <div class="container-fluid">
+                <div class="container-fluid">
+            <a class="navbar-brand fw-bold text-black d-flex align-items-center gap-2" >
+            
                   <div style="width:55px; height:55px; border-radius:50%; overflow:hidden;">
         <img src="WhatsApp Image 2026-10-20 at 18.41.41.jpeg"
              style="width:100%; height:100%; object-fit:cover; transform:scale(1.1);"
              alt="Logo Aizetsu">
       </div><strong> Agenda Kegiatan Organisasi Mahasiswa</strong></a>
-
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
                 
             </button>
             <input class="form-control" type="search" name="cari" id="cari" list="saran"
-                 placeholder="Cari kategori..." aria-label="Cari kegiatan" autocomplete="off">
+                 placeholder="Cari anggota..." aria-label="Cari kegiatan" autocomplete="off">
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
@@ -98,19 +110,19 @@
                     <a  href="dashboard.html"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a>
                 </li>
                 <li class="nav-item">
-                    <a  href="Kategori.html"><i class="fas fa-box me-2"></i> Kategori</a>
+                    <a  href="Kategori.php"><i class="fas fa-box me-2"></i> Kategori</a>
                 </li>
                 <li class="nav-item">
-                    <a href="kegiatan.html"><i class="fas fa-calendar-alt me-2"></i> Kegiatan</a>
+                    <a href="kegiatan.php"><i class="fas fa-calendar-alt me-2"></i> Kegiatan</a>
                 </li>
                 <li class="nav-item">
                     <a href="Laporan.html"><i class="fas fa-clipboard-list me-2"></i> Laporan</a>
                 </li>
                 <li class="nav-item">
-                    <a class="active" href="anggota.html"><i class="fas fa-users me-2"></i> Anggota</a>
+                    <a class="active" href="anggota.php"><i class="fas fa-users me-2"></i> Anggota</a>
                 </li>
                 <li class="nav-item">
-                    <a href="kelolapeserta.html"><i class="fas fa-user-check me-2"></i> Kelola Peserta</a>
+                    <a href="kelolapeserta.php"><i class="fas fa-user-check me-2"></i> Kelola Peserta</a>
                 </li>
                 <li class="nav-item">
                     <a href="about.htmL"><i class="fas fa-store me-2"></i> About</a>
@@ -118,43 +130,8 @@
             </ul>
         </div>
 
-        <!-- Main Content -->
- 
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Agenda Kegiatan Organisasi Mahasiswa</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <style>
-    :root { --bs-primary: #2b3a8c; --bs-primary-rgb: 43,58,140; --teal: #1f9d8a; }
-    body { background: #f3f5fa; font-family: "Segoe UI", system-ui, sans-serif; }
-    .btn-primary { --bs-btn-bg:#2b3a8c; --bs-btn-border-color:#2b3a8c; --bs-btn-hover-bg:#222f72; --bs-btn-hover-border-color:#222f72; --bs-btn-active-bg:#1c275f; }
-    .page-head { background: #2b3a8c; color: #fff; border-radius: .75rem; }
-    .stat-icon { width: 46px; height: 46px; border-radius: .6rem; display: grid; place-items: center; font-size: 1.3rem; }
-    .date-box { min-width: 64px; text-align: center; border-radius: .6rem; background: #eef0fa; color: #2b3a8c; padding: .5rem .25rem; line-height: 1.1; }
-    .date-box .d { font-size: 1.5rem; font-weight: 700; }
-    .agenda-item { border-left: 4px solid var(--c, #2b3a8c); }
-    .nav-pills .nav-link { color: #2b3a8c; }
-    .nav-pills .nav-link.active { background: #2b3a8c; color: #fff; }
-  </style>
-</head>
-<body>
-
-
-<!-- MAIN CONTENT -->
-<main class="container py-4">
-
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kategori Kegiatan</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
+  
 
 <!-- MAIN CONTENT: ANGGOTA -->
 <main class="container py-4">
@@ -192,7 +169,7 @@ $query = mysqli_query($koneksi, "SELECT * FROM anggota");
 $no = 1;
 while ($data = mysqli_fetch_assoc($query)) {
 ?>
-<tr>
+<tr class="baris-anggota">
 <td><?php echo $no++; ?></td>
 <td><?php echo $data['nim']; ?></td>
 <td><?php echo $data['nama']; ?></td>
@@ -208,7 +185,8 @@ while ($data = mysqli_fetch_assoc($query)) {
         <i class="fas fa-edit"></i>Edit
     </button>
    <a href="hapus_anggota.php?id_anggota=<?php echo $data['id_anggota']; ?>"
-   class="btn btn-danger btn-sm">
+   class="btn btn-danger btn-sm" 
+   onclick="return confirm('Yakin ingin menghapus anggota ini?')">
     <i class="fas fa-trash-alt"></i> Delete
 </a>
 </td>
@@ -216,6 +194,18 @@ while ($data = mysqli_fetch_assoc($query)) {
 <?php
 }
 ?>
+<?php if (mysqli_num_rows($query) == 0) { ?>
+<tr>
+    <td colspan="5" class="text-center py-3">
+        Belum ada anggota.
+    </td>
+    </tr>
+<?php } ?>
+<tr id="dataTidakDitemukan" style="display: none;">
+    <td colspan="5" class="text-center text-muted">
+        Data tidak ditemukan
+    </td>
+</tr>
 
 <!-- MODAL TAMBAH ANGGOTA -->
 <div class="modal fade" id="tambahDataModal" tabindex="-1" aria-labelledby="tambahDatalabel" aria-hidden="true">
@@ -291,14 +281,13 @@ while ($data = mysqli_fetch_assoc($query)) {
 
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 <script>
-    
 document.addEventListener("DOMContentLoaded", function() {
 
     const editButtons = document.querySelectorAll('.edit-button');
 
     editButtons.forEach(button => {
-
         button.addEventListener('click', function() {
 
             const id_anggota = this.getAttribute('data-id_anggota');
@@ -312,12 +301,44 @@ document.addEventListener("DOMContentLoaded", function() {
             document.getElementById('edit-jabatan').value = jabatan;
 
         });
+    });
+
+    const inputCari = document.getElementById('cari');
+    const barisAnggota = document.querySelectorAll('.baris-anggota');
+    const pesan = document.getElementById('dataTidakDitemukan');
+
+    inputCari.addEventListener('input', function() {
+
+        const keyword = inputCari.value.toLowerCase();
+
+        barisAnggota.forEach(baris => {
+
+            const nim = baris.cells[1].textContent.toLowerCase();
+            const nama = baris.cells[2].textContent.toLowerCase();
+            const jabatan = baris.cells[3].textContent.toLowerCase();
+
+            if (
+                nim.includes(keyword) ||
+                nama.includes(keyword) ||
+                jabatan.includes(keyword)
+            ) {
+                baris.style.display = "";
+            } else {
+                baris.style.display = "none";
+            }
+
+        });
+
+        const adaData = Array.from(barisAnggota).some(baris =>
+            baris.style.display !== "none"
+        );
+
+        pesan.style.display = adaData ? "none" : "";
 
     });
 
 });
-
-    
 </script>
+
 </body>
 </html>
