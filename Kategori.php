@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Kategori</title>
+    <title>Kategori Kegiatan</title>
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
@@ -52,7 +53,7 @@
 </head>
 
 <body>
-
+<!-- NAVBAR -->
     <nav class="navbar navbar-expand-lg navbar-dark">
        
 
@@ -68,7 +69,7 @@
                 
             </button>
             <input class="form-control" type="search" name="cari" id="cari" list="saran"
-                 placeholder="Cari kategori..." aria-label="Cari kegiatan" autocomplete="off">
+                 placeholder="Cari kategori..." aria-label="Cari kategori" autocomplete="off">
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
@@ -100,19 +101,19 @@
                     <a  href="dashboard.html"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a>
                 </li>
                 <li class="nav-item">
-                    <a class="active" href="Kategori.html"><i class="fas fa-box me-2"></i> Kategori</a>
+                    <a class="active" href="Kategori.php"><i class="fas fa-box me-2"></i> Kategori</a>
                 </li>
                 <li class="nav-item">
-                    <a href="kegiatan.html"><i class="fas fa-calendar-alt me-2"></i> Kegiatan</a>
+                    <a href="kegiatan.php"><i class="fas fa-calendar-alt me-2"></i> Kegiatan</a>
                 </li>
                 <li class="nav-item">
                     <a href="Laporan.html"><i class="fas fa-clipboard-list me-2"></i> Laporan</a>
                 </li>
                 <li class="nav-item">
-                    <a href="anggota.html"><i class="fas fa-users me-2"></i> Anggota</a>
+                    <a href="anggota.php"><i class="fas fa-users me-2"></i> Anggota</a>
                 </li>
                 <li class="nav-item">
-                    <a href="kelolapeserta.html"><i class="fas fa-user-check me-2"></i> Kelola Peserta</a>
+                    <a href="kelolapeserta.php"><i class="fas fa-user-check me-2"></i> Kelola Peserta</a>
                 </li>
                 <li class="nav-item">
                     <a href="about.htmL"><i class="fas fa-store me-2"></i> About</a>
@@ -121,8 +122,6 @@
         </div>
 
         <!-- Main Content -->
- <!DOCTYPE html>
-<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -148,8 +147,6 @@
 <!-- MAIN CONTENT -->
 <main class="container py-4">
 
-  <!DOCTYPE html>
-<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -178,69 +175,63 @@
         <table class="table table-hover align-middle mb-0">
           <thead class="table-light">
             <tr>
-              <th style="width:60px">No</th>
-              <th>Nama kategori</th>
-              <th>Deskripsi</th>
-              <th class="text-center">Jumlah kegiatan</th>
-              <th class="text-end" style="width:120px">Aksi</th>
+              <th scope="col">NO</th>
+            <th scope="col">NAMA KATEGORI</th>
+            <th scope="col">DESKRIPSI</th>
+            <th scope="col">JUMLAH KEGIATAN</th>
+            <th scope="col">AKSI</th>
             </tr>
-          </thead>
-          <tbody id="tabelKategori">
+            </thead>
+            <tbody>
+            <?php
+            require_once __DIR__ . '/koneksi.php';
+            $no = 1;
+
+$query = mysqli_query($koneksi, "
+    SELECT kategori_kegiatan.*,
+    COUNT(kegiatan.id_kegiatan) AS jumlah_kegiatan
+    FROM kategori_kegiatan
+    LEFT JOIN kegiatan
+    ON kategori_kegiatan.id_kategori = kegiatan.id_kategori
+    GROUP BY kategori_kegiatan.id_kategori
+");
+
+while ($data = mysqli_fetch_assoc($query))  {
+            ?>
             <tr>
-              <td>1</td>
-              <td class="fw-semibold">Akademik</td>
-              <td>Seminar, workshop, dan lomba ilmiah</td>
-              <td class="text-center"><span class="badge text-bg-primary">0</span></td>
-              <td class="text-end">
-                <button class="btn btn-sm btn-outline-secondary" aria-label="Ubah"><i class="bi bi-pencil"></i></button>
-                <button class="btn btn-sm btn-outline-danger" aria-label="Hapus"><i class="bi bi-trash"></i></button>
-              </td>
-            </tr>
-            <tr>
-              <td>2</td>
-              <td class="fw-semibold">Seni &amp; budaya</td>
-              <td>Pentas seni, pameran, dan festival budaya</td>
-              <td class="text-center"><span class="badge text-bg-primary">0</span></td>
-              <td class="text-end">
-                <button class="btn btn-sm btn-outline-secondary" aria-label="Ubah"><i class="bi bi-pencil"></i></button>
-                <button class="btn btn-sm btn-outline-danger" aria-label="Hapus"><i class="bi bi-trash"></i></button>
-              </td>
-            </tr>
-            <tr>
-              <td>3</td>
-              <td class="fw-semibold">Olahraga</td>
-              <td>Turnamen dan kegiatan kebugaran</td>
-              <td class="text-center"><span class="badge text-bg-primary">0</span></td>
-              <td class="text-end">
-                <button class="btn btn-sm btn-outline-secondary" aria-label="Ubah"><i class="bi bi-pencil"></i></button>
-                <button class="btn btn-sm btn-outline-danger" aria-label="Hapus"><i class="bi bi-trash"></i></button>
-              </td>
-            </tr>
-            <tr>
-              <td>4</td>
-              <td class="fw-semibold">Sosial</td>
-              <td>Bakti sosial dan pengabdian masyarakat</td>
-              <td class="text-center"><span class="badge text-bg-primary">0</span></td>
-              <td class="text-end">
-                <button class="btn btn-sm btn-outline-secondary" aria-label="Ubah"><i class="bi bi-pencil"></i></button>
-                <button class="btn btn-sm btn-outline-danger" aria-label="Hapus"><i class="bi bi-trash"></i></button>
-              </td>
-            </tr>
-            <tr>
-              
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</main>
+              <td><?php echo $no++; ?></td>
+              <td><?php echo $data['nama_kategori']; ?></td>
+              <td><?php echo $data['deskripsi']; ?></td>
+              <td class="text-center">
+                <span class="badge text-bg-primary">
+                <?php echo $data['jumlah_kegiatan']; ?>
+                </span>
+            </td>
+              <td>
+                 <button class="btn btn-success btn-sm me-1 edit-button"
+            data-bs-toggle="modal"
+            data-bs-target="#editDataModal"
+            data-id_kategori="<?php echo $data['id_kategori']; ?>"
+            data-nama_kategori="<?php  echo $data['nama_kategori']; ?>"
+            data-deskripsi="<?php  echo $data['deskripsi']; ?>">
+        <i class="fas fa-edit"></i>Edit
+    </button>
+   <a href="hapus_kategori.php?id_kategori=<?php echo $data['id_kategori']; ?>"
+   class="btn btn-danger btn-sm">
+    <i class="fas fa-trash-alt"></i> Delete
+</a>
+</td>
+</tr>
+<?php
+}
+?>
+                
 
 <!-- MODAL TAMBAH KATEGORI -->
 <div class="modal fade" id="modalKategori" tabindex="-1" aria-labelledby="judulModal" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-        <form id="formKategori">
+        <form action="tambah_kategori.php" method="POST">
       <div class="modal-header">
         <h2 class="modal-title h5" id="judulModal">Tambah kategori</h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
@@ -248,11 +239,11 @@
       <div class="modal-body">
         <div class="mb-3">
           <label for="namaKategori" class="form-label">Nama kategori</label>
-          <input type="text" class="form-control" id="namaKategori" placeholder="Contoh: Keagamaan">
+          <input type="text" class="form-control" id="namaKategori" name="nama_kategori" placeholder="Contoh: Keagamaan">
         </div>
         <div>
           <label for="deskripsiKategori" class="form-label">Deskripsi</label>
-          <textarea class="form-control" id="deskripsiKategori" rows="3"></textarea>
+          <textarea class="form-control" id="deskripsiKategori" name="deskripsi" rows="3"></textarea>
         </div>
       </div>
       <div class="modal-footer">
@@ -264,125 +255,64 @@
   </div>
 </div>
 
+
+<!-- Modal Edit Data -->
+<div class="modal fade" id="editDataModal" tabindex="-1" aria-labelledby="editDataLabel" aria-hidden="true">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-header">
+<h5 class="modal-title" id="editDataLabel">Edit Data Kategori</h5>
+<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+<div class="modal-body">
+<form action="ubah_kategori.php" method="POST">
+<input type="hidden" id="edit-id_kategori" name="id_kategori">
+<div class="mb-3">
+<label for="edit-nama_kategori" class="form-label">Nama Kategori</label>
+<input type="text" class="form-control" id="edit-nama_kategori" name="nama_kategori" required>
+</div>
+<div class="mb-3">
+<label for="edit-deskripsi" class="form-label">Deskripsi</label>
+<input type="text" class="form-control" id="edit-deskripsi" name="deskripsi" required>
+</div>
+<button type="submit" class="btn btn-primary">Update</button>
+</form>
+</div>
+</div>
+</div>
+</div>
+</tbody>
+</table>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+    
+document.addEventListener("DOMContentLoaded", function() {
 
-let dataKategori = [
-    { id: 1, nama: 'Akademik', deskripsi: 'Seminar, workshop, dan lomba ilmiah' },
-    { id: 2, nama: 'Seni & budaya', deskripsi: 'Pentas seni, pameran, dan festival budaya' },
-    { id: 3, nama: 'Olahraga', deskripsi: 'Turnamen dan kegiatan kebugaran' },
-    { id: 4, nama: 'Sosial', deskripsi: 'Bakti sosial dan pengabdian masyarakat' }
-];
+    const editButtons = document.querySelectorAll('.edit-button');
 
-const $ = id => document.getElementById(id);
-const form = $('formKategori');
-const modal = new bootstrap.Modal($('modalKategori'));
-let editId = null;
+    editButtons.forEach(button => {
 
-// Menampilkan kategori
-function render() {
-    const cari = $('cari').value.toLowerCase();
+        button.addEventListener('click', function() {
 
-    const hasil = dataKategori.filter(k =>
-        (k.nama + k.deskripsi).toLowerCase().includes(cari)
-    );
+            const id_kategori = this.getAttribute('data-id_kategori');
+            const nama_kategori = this.getAttribute('data-nama_kategori');
+            const deskripsi = this.getAttribute('data-deskripsi');
 
-    $('tabelKategori').innerHTML = hasil.map((k, i) => `
-        <tr>
-            <td>${i + 1}</td>
-            <td class="fw-semibold">${k.nama}</td>
-            <td>${k.deskripsi}</td>
-            <td class="text-center">
-                <span class="badge text-bg-primary">0</span>
-            </td>
-            <td class="text-end">
-                <button class="btn btn-sm btn-outline-secondary"
-                    onclick="bukaForm(${k.id})">
-                    <i class="bi bi-pencil"></i>
-                </button>
+            document.getElementById('edit-id_kategori').value = id_kategori;
+            document.getElementById('edit-nama_kategori').value = nama_kategori;
+            document.getElementById('edit-deskripsi').value = deskripsi;
 
-                <button class="btn btn-sm btn-outline-danger"
-                    onclick="hapusKategori(${k.id})">
-                    <i class="bi bi-trash"></i>
-                </button>
-            </td>
-        </tr>
-    `).join('') || `
-        <tr>
-            <td colspan="5" class="text-center text-muted">
-                Kategori tidak ditemukan
-            </td>
-        </tr>
-    `;
-}
+        });
 
-// Tambah dan edit kategori
-function bukaForm(id = null) {
-    form.reset();
-    editId = id;
+    });
 
-    if (id !== null) {
-        const k = dataKategori.find(k => k.id === id);
-
-        $('namaKategori').value = k.nama;
-        $('deskripsiKategori').value = k.deskripsi;
-        $('judulModal').textContent = 'Edit Kategori';
-    } else {
-        $('judulModal').textContent = 'Tambah Kategori';
-    }
-
-    modal.show();
-}
-
-// Tombol tambah
-document.querySelector('[data-bs-target="#modalKategori"]')
-    .addEventListener('click', () => bukaForm());
-
-// Simpan kategori
-form.addEventListener('submit', e => {
-    e.preventDefault();
-
-    const kategori = {
-        id: editId ?? Date.now(),
-        nama: $('namaKategori').value.trim(),
-        deskripsi: $('deskripsiKategori').value.trim()
-    };
-
-    if (!kategori.nama || !kategori.deskripsi) {
-        alert('Semua data harus diisi!');
-        return;
-    }
-
-    if (editId !== null) {
-        const i = dataKategori.findIndex(k => k.id === editId);
-        dataKategori[i] = kategori;
-    } else {
-        dataKategori.push(kategori);
-    }
-
-    modal.hide();
-    render();
 });
-
-// Hapus kategori
-function hapusKategori(id) {
-    if (confirm('Yakin ingin menghapus kategori ini?')) {
-        dataKategori = dataKategori.filter(k => k.id !== id);
-        render();
-    }
-}
-
-// Pencarian
-$('cari').addEventListener('input', render);
-
-// Tampilkan data awal
-render();
-
+    
 </script>
 </body>
 </html>
 
 
 
-</body>
-</html>
