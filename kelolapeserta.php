@@ -280,6 +280,7 @@ while ($data = mysqli_fetch_assoc($peserta)) {
         <div class="modal-content">
 
             <form action="tambah_peserta.php" method="POST">
+                <input type="hidden" name="id_kegiatan" value="<?= $id_kegiatan; ?>">
 
                 <div class="modal-header">
                     <h5 class="modal-title">Tambah Peserta</h5>
@@ -304,20 +305,6 @@ while ($data = mysqli_fetch_assoc($peserta)) {
                         </select>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Kegiatan</label>
-                        <select name="id_kegiatan" class="form-select" required>
-                            <option value="">-- Pilih Kegiatan --</option>
-                            <?php
-                            $kegiatanTambah = mysqli_query($koneksi, "SELECT * FROM kegiatan ORDER BY tanggal ASC");
-                            while ($k = mysqli_fetch_assoc($kegiatanTambah)) {
-                            ?>
-                                <option value="<?= $k['id_kegiatan']; ?>">
-                                    <?= htmlspecialchars($k['nama']); ?>
-                                </option>
-                            <?php } ?>
-                        </select>
-                    </div>
 
                     <div class="mb-3">
                         <label class="form-label">Status Kehadiran</label>
@@ -375,19 +362,7 @@ while ($data = mysqli_fetch_assoc($peserta)) {
                         </select>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Kegiatan</label>
-                        <select name="id_kegiatan" id="edit_id_kegiatan" class="form-select" required>
-                            <?php
-                            $kegiatanEdit = mysqli_query($koneksi, "SELECT * FROM kegiatan ORDER BY tanggal ASC");
-                            while ($k = mysqli_fetch_assoc($kegiatanEdit)) {
-                            ?>
-                                <option value="<?= $k['id_kegiatan']; ?>">
-                                    <?= htmlspecialchars($k['nama']); ?>
-                                </option>
-                            <?php } ?>
-                        </select>
-                    </div>
+                
 
                     <div class="mb-3">
                         <label class="form-label">Status Kehadiran</label>

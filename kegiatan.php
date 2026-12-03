@@ -165,8 +165,8 @@ $query = mysqli_query($koneksi, "
 
 while ($data = mysqli_fetch_assoc($query))  {
             ?>
-            <tr>
-              <tr>
+        
+              <tr class="baris-kegiatan">
     <td>
         <?php echo date('d/m/Y', strtotime($data['tanggal'])); ?>
     </td>
@@ -211,17 +211,30 @@ while ($data = mysqli_fetch_assoc($query))  {
     <i class="fas fa-edit"></i>
 </button>
         <a href="hapus_kegiatan.php?id_kegiatan=<?php echo $data['id_kegiatan']; ?>"
-           class="btn btn-outline-danger btn-sm">
+           class="btn btn-outline-danger btn-sm"
+           onclick="return confirm('Yakin ingin menghapus kegiatan ini?')">
             <i class="fas fa-trash-alt"></i>
         </a>
     </td>
 </tr>
 
 <?php } ?>
+
+<?php if (mysqli_num_rows($query) == 0) { ?>
+<tr id="belumAdaKegiatan">
+    <td colspan="7" class="text-center py-3">
+        Belum ada kegiatan.
+    </td>
+</tr>
+<?php } ?>
+
+<tr id="dataTidakDitemukan" style="display: none;">
+    <td colspan="7" class="text-center text-muted">
+        Data tidak ditemukan
+    </td>
+</tr>
+
 </tbody>
-                
-
-
   <!-- MODAL TAMBAH KEGIATAN -->
   <div class="modal fade" id="modalKegiatan" tabindex="-1" aria-labelledby="judulModal" aria-hidden="true">
     <div class="modal-dialog modal-lg">
@@ -447,7 +460,32 @@ document.addEventListener("DOMContentLoaded", function() {
         });
 
     });
+        const inputCari = document.getElementById('cari');
+        const barisKegiatan = document.querySelectorAll('.baris-kegiatan');
+        const pesan = document.getElementById('dataTidakDitemukan');
 
+        inputCari.addEventListener('input', function() {
+
+        const keyword = inputCari.value.toLowerCase().trim();
+
+        barisKegiatan.forEach(baris => {
+
+        const isiBaris = baris.textContent.toLowerCase();
+
+        baris.style.display = isiBaris.includes(keyword) ? "" : "none";
+
+    });
+        const adaData = Array.from(barisKegiatan).some(baris =>
+        baris.style.display !== "none"
+    );
+        pesan.style.display = adaData ? "none" : "";
+        const belumAda = document.getElementById('belumAdaKegiatan');
+
+if (belumAda) {
+    belumAda.style.display = keyword === "" ? "" : "none";
+}
+
+    });
 });
     
 </script>

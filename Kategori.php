@@ -196,7 +196,8 @@ while ($data = mysqli_fetch_assoc($query))  {
         <i class="fas fa-edit"></i>Edit
     </button>
    <a href="hapus_kategori.php?id_kategori=<?php echo $data['id_kategori']; ?>"
-   class="btn btn-danger btn-sm">
+   class="btn btn-danger btn-sm"  
+   onclick="return confirm('Yakin ingin menghapus kategori ini?')">>
     <i class="fas fa-trash-alt"></i> Delete
 </a>
 </td>
