@@ -102,35 +102,7 @@ $tanggal = $_GET['tanggal'] ?? '';
 $id_pic = (int) ($_GET['id_pic'] ?? 0);
 $status = $_GET['status'] ?? '';
 
-// Menyiapkan kondisi pencarian
-$where = [];
 
-if ($nama !== '') {
-    $nama = mysqli_real_escape_string($koneksi, $nama);
-    $where[] = "kegiatan.nama LIKE '%$nama%'";
-}
-
-if ($id_kategori > 0) {
-    $where[] = "kegiatan.id_kategori = $id_kategori";
-}
-
-if ($tanggal !== '' && DateTime::createFromFormat('Y-m-d', $tanggal)) {
-    $tanggal = mysqli_real_escape_string($koneksi, $tanggal);
-    $where[] = "kegiatan.tanggal = '$tanggal'";
-}
-
-if ($id_pic > 0) {
-    $where[] = "kegiatan.id_pic = $id_pic";
-}
-
-$status_valid = ['Direncanakan', 'Berlangsung', 'Selesai', 'Batal'];
-
-if (in_array($status, $status_valid, true)) {
-    $status = mysqli_real_escape_string($koneksi, $status);
-    $where[] = "kegiatan.status = '$status'";
-}
-
-// Query kegiatan
 $sql = "
     SELECT kegiatan.*,
            anggota.nama AS nama_pic
@@ -216,16 +188,16 @@ if (!$query) {
   <!-- NAVBAR -->
   <nav class="navbar navbar-expand-lg navbar-dark">
     <div class="container-fluid">
-
-      <a class="navbar-brand fw-bold text-black d-flex align-items-center gap-2" href="dashboard.html">
-        <span style="width:55px; height:55px; border-radius:50%; overflow:hidden; display:inline-block;">
-          <img src="WhatsApp Image 2026-10-20 at 18.41.41.jpeg"
-               style="width:100%; height:100%; object-fit:cover; transform:scale(1.1);"
-               alt="Logo Aizetsu">
-        </span>
-        Agenda Kegiatan Organisasi Mahasiswa
-      </a>
-
+            <a class="navbar-brand fw-bold text-black d-flex align-items-center gap-2 " href="#">
+                  <div style="width:55px; height:55px; border-radius:50%; overflow:hidden;">
+        <img src="WhatsApp Image 2026-10-20 at 18.41.41.jpeg"
+             style="width:100%; height:100%; object-fit:cover; transform:scale(1.1);"
+             alt="Logo Aizetsu">
+      </div><strong> Agenda Kegiatan Organisasi Mahasiswa</strong></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+                
+            </button>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
               aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
@@ -275,7 +247,7 @@ if (!$query) {
     </div>
 
     <!-- KONTEN UTAMA -->
-    <main class="flex-grow-1 p-4" style="min-width:0;">
+    <main class="container py-4">
 
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
@@ -287,86 +259,6 @@ if (!$query) {
         </button>
       </div>
 
-      <!-- FORM PENCARIAN -->
-<div class="card border-0 shadow-sm mb-3">
-    <div class="card-body">
-        <form method="GET">
-            <div class="row g-3">
-
-                <div class="col-md-4">
-                    <label class="form-label">Nama Kegiatan</label>
-                    <input type="text"
-                           name="nama"
-                           class="form-control"
-                           placeholder="Cari nama kegiatan..."
-                           value="<?= htmlspecialchars($nama); ?>">
-                </div>
-
-                <div class="col-md-2">
-                    <label class="form-label">Kategori</label>
-                    <select name="id_kategori" class="form-select">
-                        <option value="0">Semua Kategori</option>
-                        <?php
-                        $filterKategori = mysqli_query($koneksi, "SELECT * FROM kategori_kegiatan");
-                        while ($k = mysqli_fetch_assoc($filterKategori)) {
-                        ?>
-                            <option value="<?= $k['id_kategori']; ?>"
-                                <?= $id_kategori == $k['id_kategori'] ? 'selected' : ''; ?>>
-                                <?= htmlspecialchars($k['nama_kategori']); ?>
-                            </option>
-                        <?php } ?>
-                    </select>
-                </div>
-
-                <div class="col-md-2">
-                    <label class="form-label">Tanggal</label>
-                    <input type="date"
-                           name="tanggal"
-                           class="form-control"
-                           value="<?= htmlspecialchars($tanggal); ?>">
-                </div>
-
-                <div class="col-md-2">
-                    <label class="form-label">PIC</label>
-                    <select name="id_pic" class="form-select">
-                        <option value="0">Semua PIC</option>
-                        <?php
-                        $filterPic = mysqli_query($koneksi, "SELECT * FROM anggota");
-                        while ($a = mysqli_fetch_assoc($filterPic)) {
-                        ?>
-                            <option value="<?= $a['id_anggota']; ?>"
-                                <?= $id_pic == $a['id_anggota'] ? 'selected' : ''; ?>>
-                                <?= htmlspecialchars($a['nama']); ?>
-                            </option>
-                        <?php } ?>
-                    </select>
-                </div>
-
-                <div class="col-md-2">
-                    <label class="form-label">Status</label>
-                    <select name="status" class="form-select">
-                        <option value="">Semua Status</option>
-                        <option value="Direncanakan" <?= $status == 'Direncanakan' ? 'selected' : ''; ?>>Direncanakan</option>
-                        <option value="Berlangsung" <?= $status == 'Berlangsung' ? 'selected' : ''; ?>>Berlangsung</option>
-                        <option value="Selesai" <?= $status == 'Selesai' ? 'selected' : ''; ?>>Selesai</option>
-                        <option value="Batal" <?= $status == 'Batal' ? 'selected' : ''; ?>>Batal</option>
-                    </select>
-                </div>
-
-                <div class="col-12">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-search me-1"></i> Cari
-                    </button>
-
-                    <a href="kegiatan.php" class="btn btn-outline-secondary">
-                        Reset
-                    </a>
-                </div>
-
-            </div>
-        </form>
-    </div>
-</div>
 
       
   <div class="card border-0 shadow-sm">

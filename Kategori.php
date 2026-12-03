@@ -242,7 +242,7 @@ $query = mysqli_query($koneksi, "
 
 while ($data = mysqli_fetch_assoc($query))  {
             ?>
-            <tr>
+            <tr class="baris-kategori">
               <td><?php echo $no++; ?></td>
               <td><?php echo $data['nama_kategori']; ?></td>
               <td><?php echo $data['deskripsi']; ?></td>
@@ -363,7 +363,26 @@ document.addEventListener("DOMContentLoaded", function() {
 
     });
 
-});
+const inputCari = document.getElementById('cari');
+        const barisKategori = document.querySelectorAll('.baris-kategori');
+
+        inputCari.addEventListener('keyup', function() {
+            const keyword = inputCari.value.toLowerCase();
+
+            barisKategori.forEach(baris => {
+                const namaKategori = baris.cells[1].textContent.toLowerCase();
+                const deskripsi = baris.cells[2].textContent.toLowerCase();
+
+                
+                if (namaKategori.includes(keyword) || deskripsi.includes(keyword)) {
+                    baris.style.display = ""; 
+                } else {
+                    baris.style.display = "none"; 
+                }
+            });
+        });
+
+    });
     
 </script>
 </body>

@@ -243,7 +243,7 @@ $query = mysqli_query($koneksi, "SELECT * FROM anggota");
 $no = 1;
 while ($data = mysqli_fetch_assoc($query)) {
 ?>
-<tr>
+<tr class="baris-anggota">
 <td><?php echo $no++; ?></td>
 <td><?php echo $data['nim']; ?></td>
 <td><?php echo $data['nama']; ?></td>
@@ -378,8 +378,28 @@ document.addEventListener("DOMContentLoaded", function() {
 
     });
 
-});
 
+const inputCari = document.getElementById('cari');
+        const barisAnggota = document.querySelectorAll('.baris-anggota');
+
+        inputCari.addEventListener('keyup', function() {
+            const keyword = inputCari.value.toLowerCase();
+
+            barisAnggota.forEach(baris => {
+                const nim = baris.cells[1].textContent.toLowerCase();
+                const nama = baris.cells[2].textContent.toLowerCase();
+                const jabatan = baris.cells[3].textContent.toLowerCase();
+
+                // Cek apakah keyword cocok dengan NIM, Nama, atau Jabatan
+                if (nim.includes(keyword) || nama.includes(keyword) || jabatan.includes(keyword)) {
+                    baris.style.display = ""; // Tampilkan baris
+                } else {
+                    baris.style.display = "none"; // Sembunyikan baris
+                }
+            });
+        });
+
+    });
     
 </script>
 </body>
