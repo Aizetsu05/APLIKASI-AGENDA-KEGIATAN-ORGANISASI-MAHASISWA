@@ -139,10 +139,12 @@
 <main class="container py-4">
 
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <div>
-      <h1 class="h4 fw-bold mb-0">Kategori Kegiatan</h1>
-      <small class="text-muted">Kelola kategori untuk agenda kegiatan organisasi mahasiswa</small>
-    </div>
+   <div>
+    <h1 class="h4 fw-bold mb-0">
+        <i class="fas fa-tags me-2"></i>Kategori Kegiatan
+    </h1>
+    <small class="text-muted">Kelola kategori untuk agenda kegiatan organisasi mahasiswa</small>
+</div>
     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalKategori">
     <i class="bi bi-plus-lg me-1"></i>Tambah kategori
     </button>
@@ -154,11 +156,11 @@
         <table class="table table-hover align-middle mb-0">
           <thead class="table-light">
             <tr>
-              <th scope="col">NO</th>
-            <th scope="col">NAMA KATEGORI</th>
-            <th scope="col">DESKRIPSI</th>
-            <th scope="col">JUMLAH KEGIATAN</th>
-            <th scope="col">AKSI</th>
+              <th scope="col">No</th>
+            <th scope="col">Nama Kategori</th>
+            <th scope="col">Deskripsi</th>
+            <th scope="col" class="text-center">Jumlah Kegiatan</th>
+            <th scope="col">Aksi</th>
             </tr>
             </thead>
             <tbody>
@@ -181,26 +183,26 @@ while ($data = mysqli_fetch_assoc($query))  {
               <td><?php echo $no++; ?></td>
               <td><?php echo $data['nama_kategori']; ?></td>
               <td><?php echo $data['deskripsi']; ?></td>
-              <td class="text-center">
+              <td class="text-center align middle">
                 <span class="badge text-bg-primary">
                 <?php echo $data['jumlah_kegiatan']; ?>
                 </span>
             </td>
               <td>
-                 <button class="btn btn-success btn-sm me-1 edit-button"
+                 <button class="btn btn-outline-secondary btn-sm edit-button"
             data-bs-toggle="modal"
             data-bs-target="#editDataModal"
             data-id_kategori="<?php echo $data['id_kategori']; ?>"
             data-nama_kategori="<?php  echo $data['nama_kategori']; ?>"
             data-deskripsi="<?php  echo $data['deskripsi']; ?>">
-        <i class="fas fa-edit"></i>Edit
-    </button>
-   <a href="hapus_kategori.php?id_kategori=<?php echo $data['id_kategori']; ?>"
-   class="btn btn-danger btn-sm"  
-   onclick="return confirm('Yakin ingin menghapus kategori ini?')">>
-    <i class="fas fa-trash-alt"></i> Delete
-</a>
-</td>
+         <i class="fas fa-edit"></i>
+</button>
+        <a href="hapus_kategori.php?id_kategori=<?php echo $data['id_kategori']; ?>"
+           class="btn btn-outline-danger btn-sm"
+           onclick="return confirm('Yakin ingin menghapus kategori ini?')">
+            <i class="fas fa-trash-alt"></i>
+        </a>
+    </td>
 </tr>
 <?php
 }

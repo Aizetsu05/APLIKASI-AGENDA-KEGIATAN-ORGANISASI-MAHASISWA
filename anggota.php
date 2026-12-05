@@ -155,11 +155,11 @@
         <table class="table table-hover align-middle mb-0">
           <thead class="table-light">
            <tr>
-<th scope="col">NO</th>
+<th scope="col">No</th>
 <th scope="col">NIM</th>
-<th scope="col">NAMA</th>
-<th scope="col">JABATAN</th>
-<th scope="col">AKSI</th>
+<th scope="col">Nama</th>
+<th scope="col">Jabatan</th>
+<th scope="col">Aksi</th>
 </tr>
 </thead>
 <tbody>
@@ -175,21 +175,21 @@ while ($data = mysqli_fetch_assoc($query)) {
 <td><?php echo $data['nama']; ?></td>
 <td><?php echo $data['jabatan']; ?></td>
 <td>
-    <button class="btn btn-success btn-sm me-1 edit-button"
+    <button class="btn btn-outline-secondary btn-sm edit-button"
             data-bs-toggle="modal"
             data-bs-target="#editDataModal"
             data-id_anggota="<?php echo $data['id_anggota']; ?>"
             data-nim="<?php  echo $data['nim']; ?>"
             data-nama="<?php  echo $data['nama']; ?>"
             data-jabatan="<?php  echo $data['jabatan']; ?>">
-        <i class="fas fa-edit"></i>Edit
-    </button>
-   <a href="hapus_anggota.php?id_anggota=<?php echo $data['id_anggota']; ?>"
-   class="btn btn-danger btn-sm" 
-   onclick="return confirm('Yakin ingin menghapus anggota ini?')">
-    <i class="fas fa-trash-alt"></i> Delete
-</a>
-</td>
+        <i class="fas fa-edit"></i>
+</button>
+        <a href="hapus_anggota.php?id_anggota=<?php echo $data['id_anggota']; ?>"
+           class="btn btn-outline-danger btn-sm"
+           onclick="return confirm('Yakin ingin menghapus anggota ini?')">
+            <i class="fas fa-trash-alt"></i>
+        </a>
+    </td>
 </tr>
 <?php
 }

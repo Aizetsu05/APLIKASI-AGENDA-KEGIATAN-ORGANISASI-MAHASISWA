@@ -126,9 +126,11 @@
 
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
-          <h1 class="h4 fw-bold mb-0">Kegiatan</h1>
-          <small class="text-muted">Kelola agenda kegiatan organisasi mahasiswa</small>
-        </div>
+    <h1 class="h4 fw-bold mb-0">
+        <i class="fas fa-calendar-alt me-2"></i>Kegiatan
+    </h1>
+    <small class="text-muted">Kelola agenda kegiatan organisasi mahasiswa</small>
+</div>
         <button class="btn btn-primary" id="btnTambah" data-bs-toggle="modal" data-bs-target=#modalKegiatan>
           <i class="fas fa-plus me-1"></i>Tambah kegiatan
         </button>
@@ -144,11 +146,11 @@
             <tr>
               <th scope="col">Tanggal</th>
             <th scope="col">Jam</th>
-            <th scope="col">Nama kegiatan</th>
+            <th scope="col">Nama Kegiatan</th>
             <th scope="col">Lokasi</th>
             <th scope="col">PIC</th>
             <th scope="col">Status</th>
-            <th class="text-center" scope="col">AKSI</th>
+            <th class="text-center" scope="col">Aksi</th>
             </tr>
             </thead>
             <tbody>

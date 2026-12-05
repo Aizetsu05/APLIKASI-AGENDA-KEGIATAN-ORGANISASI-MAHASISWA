@@ -244,12 +244,10 @@ while ($data = mysqli_fetch_assoc($peserta)) {
             data-id_kegiatan="<?= $data['id_kegiatan']; ?>"
             data-kehadiran="<?= $data['kehadiran']; ?>">
             <i class="fas fa-edit"></i>
-        </button>
-
-        <a href="hapus_peserta.php?id_peserta=<?= $data['id_peserta']; ?>"
+</button>
+        <a href="hapus_peserta.php?id_peserta=<?php echo $data['id_peserta']; ?>"
            class="btn btn-outline-danger btn-sm"
            onclick="return confirm('Yakin ingin menghapus peserta ini?')">
-           hapus
             <i class="fas fa-trash-alt"></i>
         </a>
     </td>
@@ -347,6 +345,7 @@ while ($data = mysqli_fetch_assoc($peserta)) {
                 <div class="modal-body">
 
                     <input type="hidden" name="id_peserta" id="edit_id_peserta">
+                    <input type="hidden" name="id_kegiatan" id="edit_id_kegiatan">
 
                     <div class="mb-3">
                         <label class="form-label">Nama Anggota</label>
