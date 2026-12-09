@@ -116,7 +116,7 @@
                     <a href="kegiatan.php"><i class="fas fa-calendar-alt me-2"></i> Kegiatan</a>
                 </li>
                 <li class="nav-item">
-                    <a href="Laporan.html"><i class="fas fa-clipboard-list me-2"></i> Laporan</a>
+                    <a href="Laporan.php"><i class="fas fa-clipboard-list me-2"></i> Laporan</a>
                 </li>
                 <li class="nav-item">
                     <a class="active" href="anggota.php"><i class="fas fa-users me-2"></i> Anggota</a>

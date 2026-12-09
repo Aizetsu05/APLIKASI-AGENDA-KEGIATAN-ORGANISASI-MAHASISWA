@@ -1,3 +1,112 @@
+
+<?php
+include 'koneksi.php';
+
+// Ambil nilai filter
+$mulai = $_GET['mulai'] ?? '';
+$selesai = $_GET['selesai'] ?? '';
+$kategori = $_GET['kategori'] ?? '';
+$status = $_GET['status'] ?? '';
+
+// Validasi tanggal
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $mulai)) {
+    $mulai = '';
+}
+
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $selesai)) {
+    $selesai = '';
+}
+
+// Validasi kategori
+$kategori = ctype_digit((string)$kategori) ? (int)$kategori : 0;
+
+// Pilihan status
+$daftarStatus = ['Direncanakan', 'Berlangsung', 'Selesai', 'Batal'];
+
+if (!in_array($status, $daftarStatus, true)) {
+    $status = '';
+}
+
+// Kondisi untuk rekap kategori
+$kondisiJoin = "1=1";
+
+if ($mulai != '') {
+    $kondisiJoin .= " AND k.tanggal >= '$mulai'";
+}
+
+if ($selesai != '') {
+    $kondisiJoin .= " AND k.tanggal <= '$selesai'";
+}
+
+if ($status != '') {
+    $statusSQL = mysqli_real_escape_string($koneksi, $status);
+    $kondisiJoin .= " AND k.status = '$statusSQL'";
+}
+
+// Ambil rekap kategori
+$sqlKategori = "
+    SELECT
+        kk.nama_kategori,
+        COUNT(k.id_kegiatan) AS jumlah
+    FROM kategori_kegiatan kk
+    LEFT JOIN kegiatan k
+        ON kk.id_kategori = k.id_kategori
+        AND $kondisiJoin
+";
+
+if ($kategori > 0) {
+    $sqlKategori .= " WHERE kk.id_kategori = $kategori";
+}
+
+$sqlKategori .= "
+    GROUP BY kk.id_kategori, kk.nama_kategori
+    ORDER BY kk.nama_kategori
+";
+
+$queryKategori = mysqli_query($koneksi, $sqlKategori);
+
+// Kondisi untuk rekap status
+$kondisiStatus = "1=1";
+
+if ($mulai != '') {
+    $kondisiStatus .= " AND tanggal >= '$mulai'";
+}
+
+if ($selesai != '') {
+    $kondisiStatus .= " AND tanggal <= '$selesai'";
+}
+
+if ($kategori > 0) {
+    $kondisiStatus .= " AND id_kategori = $kategori";
+}
+
+// Ambil rekap status
+$sqlStatus = "
+    SELECT status, COUNT(id_kegiatan) AS jumlah
+    FROM kegiatan
+    WHERE $kondisiStatus
+";
+
+if ($status != '') {
+    $statusSQL = mysqli_real_escape_string($koneksi, $status);
+    $sqlStatus .= " AND status = '$statusSQL'";
+}
+
+$sqlStatus .= " GROUP BY status ORDER BY status";
+
+$queryStatus = mysqli_query($koneksi, $sqlStatus);
+
+// Ambil daftar kategori untuk filter
+$queryDaftarKategori = mysqli_query(
+    $koneksi,
+    "SELECT id_kategori, nama_kategori
+     FROM kategori_kegiatan
+     ORDER BY nama_kategori"
+);
+?>
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -66,7 +175,7 @@
   .tabel-rekap td:last-child,.tabel-rekap th:last-child{width:35%}
   @media print{.topbar,.sidebar,.form-filter,.no-print{display:none!important}main{width:100%!important}}
 </style>
-        
+</head>
     
 <body>
 
@@ -123,7 +232,7 @@
                     <a href="kegiatan.php"><i class="fas fa-calendar-alt me-2"></i> Kegiatan</a>
                 </li>
                 <li class="nav-item">
-                    <a class="active" href="Laporan.html"><i class="fas fa-clipboard-list me-2"></i> Laporan</a>
+                    <a class="active" href="Laporan.php"><i class="fas fa-clipboard-list me-2"></i> Laporan</a>
                 </li>
                 <li class="nav-item">
                     <a href="anggota.php"><i class="fas fa-users me-2"></i> Anggota</a>
@@ -151,49 +260,145 @@
         <i class="fas fa-clipboard-list me-2"></i>Laporan
     </h1>
    
-    <form class="form-filter row g-3 align-items-end mb-4" id="formFilter">
+    <form class="form-filter row g-3 align-items-end mb-4" method="GET">
       <div class="col-sm-6 col-md-3 col-xl-2">
         <label class="form-label" for="mulai">Periode Mulai</label>
-        <input type="date" class="form-control" id="mulai">
+        <input type="date" class="form-control" name="mulai" id="mulai"
+        value="<?= htmlspecialchars($mulai); ?>">
       </div>
       <div class="col-sm-6 col-md-3 col-xl-2">
         <label class="form-label" for="selesai">Periode Selesai</label>
-        <input type="date" class="form-control" id="selesai">
+        <input type="date" class="form-control" name="selesai" id="selesai"
+        value="<?= htmlspecialchars($selesai); ?>">
       </div>
       <div class="col-sm-6 col-md-3 col-xl-2">
         <label class="form-label" for="kategori">Kategori</label>
-        <select class="form-select" id="kategori">
+        <select class="form-select" name="kategori" id="kategori">
           <option value="">Semua Kategori</option>
-          <option>Rapat</option><option>Seminar</option><option>Pelatihan</option><option>Lomba</option><option>Pelatihan</option>
+          <?php while ($kat = mysqli_fetch_assoc($queryDaftarKategori)) { ?>
+                <option value="<?= $kat['id_kategori']; ?>"
+                    <?= ($kategori == $kat['id_kategori']) ? 'selected' : ''; ?>>
+                    <?= htmlspecialchars($kat['nama_kategori']); ?>
+                </option>
+            <?php } ?>
         </select>
-      </div>
-      <div class="col-sm-6 col-md-3 col-xl-2 d-flex gap-2">
-        <button type="submit" class="btn btn-secondary flex-fill">Tampilkan</button>
-        <button type="button" class="btn btn-outline-secondary" id="reset" title="Atur ulang filter" aria-label="Atur ulang filter"><i class="bi bi-arrow-counterclockwise"></i></button>
-      </div>
-    </form>
+    </div>
+     <div class="col-sm-6 col-md-3 col-xl-2">
+        <label class="form-label" for="status">Status</label>
+        <select class="form-select" name="status" id="status">
+            <option value="">Semua Status</option>
 
-    <div id="info" class="text-muted small mb-3" aria-live="polite"></div>
-
-    <div class="row g-4">
-      <div class="col-lg-6 col-xl-5">
-        <h2 class="h5 fw-bold">Rekap per Kategori</h2>
-        <table class="table table-bordered tabel-rekap">
-          <thead><tr><th>Kategori</th><th>Jumlah</th></tr></thead>
-          <tbody id="isiKategori"></tbody>
-          <tfoot><tr><td>Total</td><td id="totalKategori">0</td></tr></tfoot>
-        </table>
-      </div>
-      <div class="col-lg-6 col-xl-5">
-        <h2 class="h5 fw-bold">Rekap per Status</h2>
-        <table class="table table-bordered tabel-rekap">
-          <thead><tr><th>Status</th><th>Jumlah</th></tr></thead>
-          <tbody id="isiStatus"></tbody>
-          <tfoot><tr><td>Total</td><td id="totalStatus">0</td></tr></tfoot>
-        </table>
-      </div>
+            <?php foreach ($daftarStatus as $s) { ?>
+                <option value="<?= $s; ?>"
+                    <?= ($status == $s) ? 'selected' : ''; ?>>
+                    <?= $s; ?>
+                </option>
+            <?php } ?>
+        </select>
     </div>
 
+    <div class="col-sm-6 col-md-3 col-xl-2 d-flex gap-2">
+        <button type="submit" class="btn btn-secondary flex-fill">
+            Tampilkan
+        </button>
+
+        <a href="laporan.php" class="btn btn-outline-secondary"
+           title="Atur ulang filter">
+            <i class="bi bi-arrow-counterclockwise"></i>
+        </a>
+    </div>
+
+</form>
+
+<div class="row g-4">
+
+    <!-- Rekap per Kategori -->
+    <div class="col-lg-6 col-xl-5">
+        <h2 class="h5 fw-bold">Rekap per Kategori</h2>
+
+        <table class="table table-bordered tabel-rekap">
+            <thead>
+                <tr>
+                    <th>Kategori</th>
+                    <th>Jumlah</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <?php
+                $totalKategori = 0;
+
+                while ($data = mysqli_fetch_assoc($queryKategori)) {
+                    $totalKategori += $data['jumlah'];
+                ?>
+                    <tr>
+                        <td><?= htmlspecialchars($data['nama_kategori']); ?></td>
+                        <td><?= $data['jumlah']; ?></td>
+                    </tr>
+                <?php } ?>
+
+                <?php if (mysqli_num_rows($queryKategori) == 0) { ?>
+                    <tr>
+                        <td colspan="2" class="text-center">
+                            Tidak ada data
+                        </td>
+                    </tr>
+                <?php } ?>
+            </tbody>
+
+            <tfoot>
+                <tr>
+                    <td>Total</td>
+                    <td><?= $totalKategori; ?></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <!-- Rekap per Status -->
+    <div class="col-lg-6 col-xl-5">
+        <h2 class="h5 fw-bold">Rekap per Status</h2>
+
+        <table class="table table-bordered tabel-rekap">
+            <thead>
+                <tr>
+                    <th>Status</th>
+                    <th>Jumlah</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <?php
+                $totalStatus = 0;
+
+                while ($data = mysqli_fetch_assoc($queryStatus)) {
+                    $totalStatus += $data['jumlah'];
+                ?>
+                    <tr>
+                        <td><?= htmlspecialchars($data['status']); ?></td>
+                        <td><?= $data['jumlah']; ?></td>
+                    </tr>
+                <?php } ?>
+
+                <?php if (mysqli_num_rows($queryStatus) == 0) { ?>
+                    <tr>
+                        <td colspan="2" class="text-center">
+                            Tidak ada data
+                        </td>
+                    </tr>
+                <?php } ?>
+            </tbody>
+
+            <tfoot>
+                <tr>
+                    <td>Total</td>
+                    <td><?= $totalStatus; ?></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+</div>
     
   </main>
 </div>

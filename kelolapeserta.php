@@ -143,7 +143,7 @@ if (!$peserta) {
                     <a href="kegiatan.php"><i class="fas fa-calendar-alt me-2"></i> Kegiatan</a>
                 </li>
                 <li class="nav-item">
-                    <a href="Laporan.html"><i class="fas fa-clipboard-list me-2"></i> Laporan</a>
+                    <a href="Laporan.php"><i class="fas fa-clipboard-list me-2"></i> Laporan</a>
                 </li>
                 <li class="nav-item">
                     <a href="anggota.php"><i class="fas fa-users me-2"></i> Anggota</a>
@@ -213,7 +213,7 @@ if (!$peserta) {
                                     <th>NIM</th>
                                     <th>Jabatan</th>
                                     <th>Status Kehadiran</th>
-                                    <th class="text-center">Aksi / Ubah Kehadiran</th>
+                                    <th class="text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -224,7 +224,7 @@ while ($data = mysqli_fetch_assoc($peserta)) {
     if ($data['kehadiran'] == 'Hadir') $warna = 'success';
     elseif ($data['kehadiran'] == 'Tidak Hadir') $warna = 'danger';
 ?>
-<tr>
+<tr class="baris-peserta">
     <td><?= $no++; ?></td>
     <td><?= htmlspecialchars($data['nama']); ?></td>
     <td><?= htmlspecialchars($data['nim']); ?></td>
@@ -261,6 +261,11 @@ while ($data = mysqli_fetch_assoc($peserta)) {
     </td>
 </tr>
 <?php } ?>
+<tr id="dataTidakDitemukan" style="display: none;">
+    <td colspan="6" class="text-center text-muted">
+        Data tidak ditemukan
+    </td>
+</tr>
 </tbody>
                             
                         </table>
@@ -406,6 +411,46 @@ while ($data = mysqli_fetch_assoc($peserta)) {
                 this.getAttribute('data-kehadiran');
         });
     });
+    const inputCari = document.getElementById('cariPeserta');
+const filterStatus = document.getElementById('filterStatus');
+const barisPeserta = document.querySelectorAll('.baris-peserta');
+const pesan = document.getElementById('dataTidakDitemukan');
+
+function cariData() {
+
+    const keyword = inputCari.value.toLowerCase();
+    const status = filterStatus.value;
+
+    barisPeserta.forEach(baris => {
+
+        const nama = baris.cells[1].textContent.toLowerCase();
+        const nim = baris.cells[2].textContent.toLowerCase();
+        const jabatan = baris.cells[3].textContent.toLowerCase();
+        const kehadiran = baris.cells[4].textContent.trim();
+
+        if (
+            (nama.includes(keyword) ||
+            nim.includes(keyword) ||
+            jabatan.includes(keyword)) &&
+            (status === "" || kehadiran === status)
+        ) {
+            baris.style.display = "";
+        } else {
+            baris.style.display = "none";
+        }
+
+    });
+
+    const adaData = Array.from(barisPeserta).some(baris =>
+        baris.style.display !== "none"
+    );
+
+    pesan.style.display = adaData ? "none" : "";
+
+}
+
+inputCari.addEventListener('input', cariData);
+filterStatus.addEventListener('change', cariData);
 });
 </script>
 

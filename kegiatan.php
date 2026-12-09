@@ -111,7 +111,7 @@
         <li class="nav-item"><a href="dashboard.html"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a></li>
         <li class="nav-item"><a href="kategori.php"><i class="fas fa-box me-2"></i> Kategori</a></li>
         <li class="nav-item"><a class="active" href="kegiatan.php"><i class="fas fa-calendar-alt me-2"></i> Kegiatan</a></li>
-        <li class="nav-item"><a href="laporan.html"><i class="fas fa-clipboard-list me-2"></i> Laporan</a></li>
+        <li class="nav-item"><a href="laporan.php"><i class="fas fa-clipboard-list me-2"></i> Laporan</a></li>
         <li class="nav-item"><a href="anggota.php"><i class="fas fa-users me-2"></i> Anggota</a></li>
           <li class="nav-item">
         <a href="kelolapeserta.php"><i class="fas fa-user-check me-2"></i> Kelola Peserta</a>

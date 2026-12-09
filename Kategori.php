@@ -59,6 +59,7 @@
     .agenda-item { border-left: 4px solid var(--c, #2b3a8c); }
     .nav-pills .nav-link { color: #2b3a8c; }
     .nav-pills .nav-link.active { background: #2b3a8c; color: #fff; }
+    .badge.text-bg-primary {background-color: #0d6efd !important;}
  
         
     </style>
@@ -119,7 +120,7 @@
                     <a href="kegiatan.php"><i class="fas fa-calendar-alt me-2"></i> Kegiatan</a>
                 </li>
                 <li class="nav-item">
-                    <a href="Laporan.html"><i class="fas fa-clipboard-list me-2"></i> Laporan</a>
+                    <a href="Laporan.php"><i class="fas fa-clipboard-list me-2"></i> Laporan</a>
                 </li>
                 <li class="nav-item">
                     <a href="anggota.php"><i class="fas fa-users me-2"></i> Anggota</a>
