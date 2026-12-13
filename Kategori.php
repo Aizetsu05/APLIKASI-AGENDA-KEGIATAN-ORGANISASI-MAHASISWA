@@ -1,3 +1,22 @@
+<?php
+session_start();
+
+if (!isset($_SESSION['username'])) {
+    header("Location: login.php");
+    exit();
+}
+
+if ($_SESSION['role'] !== 'admin') {
+    header("Location: dashboard.php");
+    exit();
+}
+
+
+include 'koneksi.php';
+
+$namaLogin = $_SESSION['nama'] ?? $_SESSION['username'];
+?>
+
 
 <!DOCTYPE html>
 <html lang="en">
@@ -90,13 +109,14 @@
                     </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle text-white" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-user-circle me-1"></i> Admin
+                           <i class="fas fa-user-circle me-1"></i>
+                            <?php echo htmlspecialchars($namaLogin); ?>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
                             <li><a class="dropdown-item" href="#">Profil Saya</a></li>
                             <li><a class="dropdown-item" href="#">Pengaturan</a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="login.HTML">Keluar</a></li>
+                            <li><a class="dropdown-item text-danger" href="logout.php">Keluar</a></li>
                         </ul>
                     </li>
                 </ul>
@@ -111,7 +131,7 @@
             <h5 class="fw-bold mb-3"><i class="fas fa-bars me-2"></i>Menu</h5>
             <ul class="nav flex-column gap-1">
                 <li class="nav-item">
-                    <a  href="dashboard.html"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a>
+                    <a  href="dashboard.php"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a>
                 </li>
                 <li class="nav-item">
                     <a class="active" href="Kategori.php"><i class="fas fa-box me-2"></i> Kategori</a>
@@ -122,14 +142,17 @@
                 <li class="nav-item">
                     <a href="Laporan.php"><i class="fas fa-clipboard-list me-2"></i> Laporan</a>
                 </li>
+
                 <li class="nav-item">
                     <a href="anggota.php"><i class="fas fa-users me-2"></i> Anggota</a>
                 </li>
+
                 <li class="nav-item">
                     <a href="kelolapeserta.php"><i class="fas fa-user-check me-2"></i> Kelola Peserta</a>
                 </li>
+
                 <li class="nav-item">
-                    <a href="about.htmL"><i class="fas fa-store me-2"></i> About</a>
+                <a href="about.php"><i class="fas fa-store me-2"></i> About</a>
                 </li>
             </ul>
         </div>
@@ -146,6 +169,7 @@
     </h1>
     <small class="text-muted">Kelola kategori untuk agenda kegiatan organisasi mahasiswa</small>
 </div>
+    <
     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalKategori">
     <i class="bi bi-plus-lg me-1"></i>Tambah kategori
     </button>
@@ -189,6 +213,7 @@ while ($data = mysqli_fetch_assoc($query))  {
                 <?php echo $data['jumlah_kegiatan']; ?>
                 </span>
             </td>
+            
               <td>
                  <button class="btn btn-outline-secondary btn-sm edit-button"
             data-bs-toggle="modal"
@@ -204,20 +229,21 @@ while ($data = mysqli_fetch_assoc($query))  {
             <i class="fas fa-trash-alt"></i>
         </a>
     </td>
+    
 </tr>
 <?php
 }
 ?>
 <?php if (mysqli_num_rows($query) == 0) { ?>
 <tr>
-    <td colspan="5" class="text-center py-3">
+    <td colspan="<?= $_SESSION['role'] == 'admin' ? 5 : 3; ?>" class="text-center py-3">
         Belum ada kategori.
     </td>
 </tr>
 <?php } ?>
 
 <tr id="dataTidakDitemukan" style="display: none;">
-    <td colspan="5" class="text-center text-muted">
+    <td colspan="<?= $_SESSION['role'] == 'admin' ? 5 : 3; ?>" class="text-center text-muted">
         Data tidak ditemukan
     </td>
 </tr>

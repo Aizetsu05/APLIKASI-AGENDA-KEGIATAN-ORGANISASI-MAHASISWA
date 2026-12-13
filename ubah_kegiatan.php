@@ -1,5 +1,12 @@
 
 <?php
+session_start();
+
+
+if (!isset($_SESSION['username']) || $_SESSION['role'] !== 'admin') {
+    header("Location: dashboard.php");
+    exit();
+}
 include 'koneksi.php';
 
 $id_kegiatan = $_POST['id_kegiatan'];

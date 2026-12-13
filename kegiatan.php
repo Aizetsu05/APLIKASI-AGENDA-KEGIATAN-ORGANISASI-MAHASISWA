@@ -1,3 +1,21 @@
+<?php
+session_start();
+
+if (!isset($_SESSION['username'])) {
+    header("Location: login.php");
+    exit();
+}
+
+if (!in_array($_SESSION['role'], ['admin', 'anggota'])) {
+    header("Location: dashboard.php");
+    exit();
+}
+
+include 'koneksi.php';
+
+$namaLogin = $_SESSION['nama'] ?? $_SESSION['username'];
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -88,13 +106,14 @@
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle text-white" href="#" id="navbarDropdown" role="button"
                data-bs-toggle="dropdown" aria-expanded="false">
-              <i class="fas fa-user-circle me-1"></i> Admin
+              <i class="fas fa-user-circle me-1"></i>
+                <?php echo htmlspecialchars($namaLogin); ?>
             </a>
             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
               <li><a class="dropdown-item" href="#">Profil Saya</a></li>
               <li><a class="dropdown-item" href="#">Pengaturan</a></li>
               <li><hr class="dropdown-divider"></li>
-              <li><a class="dropdown-item text-danger" href="login.html">Keluar</a></li>
+              <li><a class="dropdown-item text-danger" href="logout.php">Keluar</a></li>
             </ul>
           </li>
         </ul>
@@ -105,21 +124,79 @@
 
   <div class="d-flex">
     <!-- SIDEBAR -->
-    <div class="sidebar p-3">
-      <h5 class="fw-bold mb-3"><i class="fas fa-bars me-2"></i>Menu</h5>
-      <ul class="nav flex-column gap-1">
-        <li class="nav-item"><a href="dashboard.html"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a></li>
-        <li class="nav-item"><a href="kategori.php"><i class="fas fa-box me-2"></i> Kategori</a></li>
-        <li class="nav-item"><a class="active" href="kegiatan.php"><i class="fas fa-calendar-alt me-2"></i> Kegiatan</a></li>
-        <li class="nav-item"><a href="laporan.php"><i class="fas fa-clipboard-list me-2"></i> Laporan</a></li>
-        <li class="nav-item"><a href="anggota.php"><i class="fas fa-users me-2"></i> Anggota</a></li>
-          <li class="nav-item">
-        <a href="kelolapeserta.php"><i class="fas fa-user-check me-2"></i> Kelola Peserta</a>
+    
+<!-- SIDEBAR -->
+<div class="sidebar p-3">
+
+    <h5 class="fw-bold mb-3">
+        <i class="fas fa-bars me-2"></i>Menu
+    </h5>
+
+    <ul class="nav flex-column gap-1">
+
+        <!-- Dashboard -->
+        <li class="nav-item">
+            <a href="dashboard.php">
+                <i class="fas fa-tachometer-alt me-2"></i>
+                Dashboard
+            </a>
         </li>
-        <li class="nav-item"><a href="about.html"><i class="fas fa-store me-2"></i> About</a></li>
-      
-      </ul>
-    </div>
+
+        <!-- Kategori khusus Admin -->
+        <?php if ($_SESSION['role'] == 'admin') { ?>
+        <li class="nav-item">
+            <a href="kategori.php">
+                <i class="fas fa-box me-2"></i>
+                Kategori
+            </a>
+        </li>
+        <?php } ?>
+
+        <!-- Kegiatan -->
+        <li class="nav-item">
+            <a class="active" href="kegiatan.php">
+                <i class="fas fa-calendar-alt me-2"></i>
+                Kegiatan
+            </a>
+        </li>
+
+        <!-- Menu khusus Admin -->
+        <?php if ($_SESSION['role'] == 'admin') { ?>
+
+        <li class="nav-item">
+            <a href="Laporan.php">
+                <i class="fas fa-clipboard-list me-2"></i>
+                Laporan
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="anggota.php">
+                <i class="fas fa-users me-2"></i>
+                Anggota
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="kelolapeserta.php">
+                <i class="fas fa-user-check me-2"></i>
+                Kelola Peserta
+            </a>
+        </li>
+
+        <?php } ?>
+
+        <!-- About -->
+        <li class="nav-item">
+            <a href="about.php">
+                <i class="fas fa-store me-2"></i>
+                About
+            </a>
+        </li>
+
+    </ul>
+</div>
+
 
     <!-- KONTEN UTAMA -->
     <main class="container py-4">
@@ -131,9 +208,11 @@
     </h1>
     <small class="text-muted">Kelola agenda kegiatan organisasi mahasiswa</small>
 </div>
+        <?php if ($_SESSION['role'] == 'admin') { ?>
         <button class="btn btn-primary" id="btnTambah" data-bs-toggle="modal" data-bs-target=#modalKegiatan>
           <i class="fas fa-plus me-1"></i>Tambah kegiatan
         </button>
+        <?php } ?>
       </div>
 
 
@@ -150,7 +229,9 @@
             <th scope="col">Lokasi</th>
             <th scope="col">PIC</th>
             <th scope="col">Status</th>
+            <?php if ($_SESSION['role'] == 'admin') { ?>
             <th class="text-center" scope="col">Aksi</th>
+            <?php } ?>
             </tr>
             </thead>
             <tbody>
@@ -194,7 +275,8 @@ while ($data = mysqli_fetch_assoc($query))  {
             <?php echo htmlspecialchars($data['status']); ?>
         </span>
     </td>
-
+    
+     <?php if ($_SESSION['role'] == 'admin') { ?>
     <td class="text-center">
         <button type="button"
     class="btn btn-outline-secondary btn-sm edit-button"
@@ -218,25 +300,28 @@ while ($data = mysqli_fetch_assoc($query))  {
             <i class="fas fa-trash-alt"></i>
         </a>
     </td>
+    <?php } ?>
 </tr>
 
 <?php } ?>
 
 <?php if (mysqli_num_rows($query) == 0) { ?>
 <tr id="belumAdaKegiatan">
-    <td colspan="7" class="text-center py-3">
+    <td colspan="<?= $_SESSION['role'] == 'admin' ? 5 : 3; ?>">
         Belum ada kegiatan.
     </td>
 </tr>
 <?php } ?>
 
 <tr id="dataTidakDitemukan" style="display: none;">
-    <td colspan="7" class="text-center text-muted">
+    <td colspan="<?= $_SESSION['role'] == 'admin' ? 5 : 3; ?>">
         Data tidak ditemukan
     </td>
 </tr>
 
 </tbody>
+
+<?php if ($_SESSION['role'] == 'admin') { ?>
   <!-- MODAL TAMBAH KEGIATAN -->
   <div class="modal fade" id="modalKegiatan" tabindex="-1" aria-labelledby="judulModal" aria-hidden="true">
     <div class="modal-dialog modal-lg">
@@ -427,6 +512,7 @@ while ($data = mysqli_fetch_assoc($query))  {
             </form>
         </div>
     </div>
+    <?php } ?>
 </div>
 
 

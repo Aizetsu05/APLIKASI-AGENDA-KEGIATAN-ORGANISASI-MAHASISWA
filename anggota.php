@@ -1,3 +1,22 @@
+<?php
+session_start();
+
+if (!isset($_SESSION['username'])) {
+    header("Location: login.php");
+    exit();
+}
+
+if ($_SESSION['role'] !== 'admin') {
+    header("Location: dashboard.php");
+    exit();
+}
+
+include 'koneksi.php';
+
+$namaLogin = $_SESSION['nama'] ?? $_SESSION['username'];
+?>
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -86,13 +105,14 @@
                     </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle text-white" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-user-circle me-1"></i> Admin
+                            <i class="fas fa-user-circle me-1"></i>
+                            <?php echo htmlspecialchars($namaLogin); ?>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
                             <li><a class="dropdown-item" href="#">Profil Saya</a></li>
                             <li><a class="dropdown-item" href="#">Pengaturan</a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="login.HTML">Keluar</a></li>
+                            <li><a class="dropdown-item text-danger" href="logout.php">Keluar</a></li>
                         </ul>
                     </li>
                 </ul>
@@ -107,10 +127,10 @@
             <h5 class="fw-bold mb-3"><i class="fas fa-bars me-2"></i>Menu</h5>
             <ul class="nav flex-column gap-1">
                 <li class="nav-item">
-                    <a  href="dashboard.html"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a>
+                    <a href="dashboard.php"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a>
                 </li>
                 <li class="nav-item">
-                    <a  href="Kategori.php"><i class="fas fa-box me-2"></i> Kategori</a>
+                    <a href="Kategori.php"><i class="fas fa-box me-2"></i> Kategori</a>
                 </li>
                 <li class="nav-item">
                     <a href="kegiatan.php"><i class="fas fa-calendar-alt me-2"></i> Kegiatan</a>
@@ -125,7 +145,7 @@
                     <a href="kelolapeserta.php"><i class="fas fa-user-check me-2"></i> Kelola Peserta</a>
                 </li>
                 <li class="nav-item">
-                    <a href="about.htmL"><i class="fas fa-store me-2"></i> About</a>
+                    <a href="about.php"><i class="fas fa-store me-2"></i> About</a>
                 </li>
             </ul>
         </div>

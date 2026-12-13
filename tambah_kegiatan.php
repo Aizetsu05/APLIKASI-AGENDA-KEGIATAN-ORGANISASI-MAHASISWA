@@ -1,4 +1,16 @@
+
+
+
 <?php
+
+session_start();
+
+// Cek apakah pengguna sudah login dan merupakan admin
+if (!isset($_SESSION['username']) || $_SESSION['role'] !== 'admin') {
+    header("Location: dashboard.php");
+    exit();
+}
+
 include 'koneksi.php';
 
 $id_kategori = $_POST['id_kategori'];
@@ -25,4 +37,9 @@ if ($input) {
         alert('Gagal Menyimpan Data ');kegiatan
         window.location.href = 'kegiatan.php';
     </script>";
+}
+
+if (!isset($_SESSION['username']) || $_SESSION['role'] !== 'admin') {
+    header("Location: dashboard.php");
+    exit();
 }

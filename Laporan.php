@@ -1,7 +1,23 @@
-
 <?php
+session_start();
+
+if (!isset($_SESSION['username'])) {
+    header("Location: login.php");
+    exit();
+}
+
+if ($_SESSION['role'] !== 'admin') {
+    header("Location: dashboard.php");
+    exit();
+}
+
 include 'koneksi.php';
 
+$namaLogin = $_SESSION['nama'] ?? $_SESSION['username'];
+?>
+
+
+<?php
 // Ambil nilai filter
 $mulai = $_GET['mulai'] ?? '';
 $selesai = $_GET['selesai'] ?? '';
@@ -27,103 +43,60 @@ if (!in_array($status, $daftarStatus, true)) {
     $status = '';
 }
 
-// Kondisi untuk rekap kategori
-$kondisiJoin = "1=1";
+// Kondisi filter kegiatan
+$kondisi = "1=1";
 
 if ($mulai != '') {
-    $kondisiJoin .= " AND k.tanggal >= '$mulai'";
+    $kondisi .= " AND k.tanggal >= '$mulai'";
 }
 
 if ($selesai != '') {
-    $kondisiJoin .= " AND k.tanggal <= '$selesai'";
+    $kondisi .= " AND k.tanggal <= '$selesai'";
+}
+
+if ($kategori > 0) {
+    $kondisi .= " AND k.id_kategori = $kategori";
 }
 
 if ($status != '') {
     $statusSQL = mysqli_real_escape_string($koneksi, $status);
-    $kondisiJoin .= " AND k.status = '$statusSQL'";
+    $kondisi .= " AND k.status = '$statusSQL'";
 }
 
-// Ambil rekap kategori
+// =====================================
+// 1. REKAP KEGIATAN PER BULAN/KATEGORI
+// =====================================
+
 $sqlKategori = "
     SELECT
+        YEAR(k.tanggal) AS tahun,
+        MONTH(k.tanggal) AS bulan,
         kk.nama_kategori,
         COUNT(k.id_kegiatan) AS jumlah
-    FROM kategori_kegiatan kk
-    LEFT JOIN kegiatan k
-        ON kk.id_kategori = k.id_kategori
-        AND $kondisiJoin
-";
-
-if ($kategori > 0) {
-    $sqlKategori .= " WHERE kk.id_kategori = $kategori";
-}
-
-$sqlKategori .= "
-    GROUP BY kk.id_kategori, kk.nama_kategori
-    ORDER BY kk.nama_kategori
+    FROM kegiatan k
+    INNER JOIN kategori_kegiatan kk
+        ON k.id_kategori = kk.id_kategori
+    WHERE $kondisi
+    GROUP BY
+        YEAR(k.tanggal),
+        MONTH(k.tanggal),
+        kk.id_kategori,
+        kk.nama_kategori
+    ORDER BY tahun DESC, bulan DESC, kk.nama_kategori
 ";
 
 $queryKategori = mysqli_query($koneksi, $sqlKategori);
 
-// Kondisi untuk rekap status
-$kondisiStatus = "1=1";
-
-if ($mulai != '') {
-    $kondisiStatus .= " AND tanggal >= '$mulai'";
-}
-
-if ($selesai != '') {
-    $kondisiStatus .= " AND tanggal <= '$selesai'";
-}
-
-if ($kategori > 0) {
-    $kondisiStatus .= " AND id_kategori = $kategori";
-}
-
-// Ambil rekap status
-$sqlStatus = "
-    SELECT status, COUNT(id_kegiatan) AS jumlah
-    FROM kegiatan
-    WHERE $kondisiStatus
-";
-
-if ($status != '') {
-    $statusSQL = mysqli_real_escape_string($koneksi, $status);
-    $sqlStatus .= " AND status = '$statusSQL'";
-}
-
-$sqlStatus .= " GROUP BY status ORDER BY status";
-
-$queryStatus = mysqli_query($koneksi, $sqlStatus);
-
 // =====================================
-// REKAP PESERTA PER PERIODE
+// 2. REKAP PESERTA/KEHADIRAN PER KEGIATAN
 // =====================================
-
-$kondisiPeserta = "1=1";
-
-if ($mulai != '') {
-    $kondisiPeserta .= " AND k.tanggal >= '$mulai'";
-}
-
-if ($selesai != '') {
-    $kondisiPeserta .= " AND k.tanggal <= '$selesai'";
-}
-
-if ($kategori > 0) {
-    $kondisiPeserta .= " AND k.id_kategori = $kategori";
-}
-
-if ($status != '') {
-    $statusSQL = mysqli_real_escape_string($koneksi, $status);
-    $kondisiPeserta .= " AND k.status = '$statusSQL'";
-}
 
 $sqlPeserta = "
     SELECT
-        MONTH(k.tanggal) AS bulan,
-        YEAR(k.tanggal) AS tahun,
-
+        k.id_kegiatan,
+        k.nama,
+        k.tanggal,
+        kk.nama_kategori,
         COUNT(pk.id_peserta) AS jumlah_peserta,
 
         SUM(CASE
@@ -143,17 +116,51 @@ $sqlPeserta = "
 
     FROM kegiatan k
 
-    INNER JOIN peserta_kegiatan pk
+    INNER JOIN kategori_kegiatan kk
+        ON k.id_kategori = kk.id_kategori
+
+    LEFT JOIN peserta_kegiatan pk
         ON k.id_kegiatan = pk.id_kegiatan
 
-    WHERE $kondisiPeserta
+    WHERE $kondisi
 
-    GROUP BY YEAR(k.tanggal), MONTH(k.tanggal)
+    GROUP BY
+        k.id_kegiatan,
+        k.nama,
+        k.tanggal,
+        kk.nama_kategori
 
-    ORDER BY tahun DESC, bulan DESC
+    ORDER BY k.tanggal DESC
 ";
 
 $queryPeserta = mysqli_query($koneksi, $sqlPeserta);
+
+// =====================================
+// 3. DAFTAR KEGIATAN BERDASARKAN STATUS
+// =====================================
+
+$sqlStatus = "
+    SELECT
+        k.nama,
+        k.tanggal,
+        k.jam,
+        k.lokasi,
+        kk.nama_kategori,
+        k.status
+
+    FROM kegiatan k
+
+    INNER JOIN kategori_kegiatan kk
+        ON k.id_kategori = kk.id_kategori
+
+    WHERE $kondisi
+
+    ORDER BY
+        FIELD(k.status, 'Direncanakan', 'Berlangsung', 'Selesai', 'Batal'),
+        k.tanggal ASC
+";
+
+$queryStatus = mysqli_query($koneksi, $sqlStatus);
 
 // Ambil daftar kategori untuk filter
 $queryDaftarKategori = mysqli_query(
@@ -163,8 +170,6 @@ $queryDaftarKategori = mysqli_query(
      ORDER BY nama_kategori"
 );
 ?>
-
-
 
 <!DOCTYPE html>
 <html lang="en">
@@ -252,8 +257,7 @@ $queryDaftarKategori = mysqli_query(
                 <span class="navbar-toggler-icon"></span>
                 
             </button>
-            <input class="form-control" type="search" name="cari" id="cari" list="saran"
-                 placeholder="Cari laporan..." aria-label="Cari kegiatan" autocomplete="off">
+           
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
@@ -267,7 +271,7 @@ $queryDaftarKategori = mysqli_query(
                             <li><a class="dropdown-item" href="#">Profil Saya</a></li>
                             <li><a class="dropdown-item" href="#">Pengaturan</a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="login.HTML">Keluar</a></li>
+                            <li><a class="dropdown-item text-danger" href="logout.php">Keluar</a></li>
                         </ul>
                     </li>
                 </ul>
@@ -282,7 +286,7 @@ $queryDaftarKategori = mysqli_query(
             <h5 class="fw-bold mb-3"><i class="fas fa-bars me-2"></i>Menu</h5>
             <ul class="nav flex-column gap-1">
                 <li class="nav-item">
-                    <a  href="dashboard.html"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a>
+                    <a  href="dashboard.php"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a>
                 </li>
                 <li class="nav-item">
                     <a href="Kategori.php"><i class="fas fa-box me-2"></i> Kategori</a>
@@ -300,7 +304,7 @@ $queryDaftarKategori = mysqli_query(
                     <a href="kelolapeserta.php"><i class="fas fa-user-check me-2"></i> Kelola Peserta</a>
                 </li>
                 <li class="nav-item">
-                    <a href="about.htmL"><i class="fas fa-store me-2"></i> About</a>
+                    <a href="about.php"><i class="fas fa-store me-2"></i> About</a>
                 </li>
             </ul>
         </div>
@@ -369,215 +373,247 @@ $queryDaftarKategori = mysqli_query(
 
 </form>
 
+
+
 <div class="row g-4">
 
-    <!-- Rekap per Kategori -->
-    <div class="col-lg-6 col-xl-4">
-        <h2 class="h5 fw-bold">Rekap per Kategori</h2>
+    <!-- ================================= -->
+    <!-- 1. REKAP KEGIATAN PER BULAN/KATEGORI -->
+    <!-- ================================= -->
 
-        <table class="table table-bordered tabel-rekap">
-            <thead>
-                <tr>
-                    <th>Kategori</th>
-                    <th>Jumlah</th>
-                </tr>
-            </thead>
+    <div class="col-12">
+        <h2 class="h5 fw-bold">Rekap Kegiatan per Bulan/Kategori</h2>
 
-            <tbody>
-                <?php
-                $totalKategori = 0;
-
-                while ($data = mysqli_fetch_assoc($queryKategori)) {
-                    $totalKategori += $data['jumlah'];
-                ?>
+        <div class="table-responsive">
+            <table class="table table-bordered tabel-rekap">
+                <thead>
                     <tr>
-                        <td><?= htmlspecialchars($data['nama_kategori']); ?></td>
-                        <td><?= $data['jumlah']; ?></td>
+                        <th>No</th>
+                        <th>Periode</th>
+                        <th>Kategori</th>
+                        <th>Jumlah Kegiatan</th>
                     </tr>
-                <?php } ?>
+                </thead>
 
-                <?php if (mysqli_num_rows($queryKategori) == 0) { ?>
+                <tbody>
+                    <?php
+                    $no = 1;
+                    $totalKategori = 0;
+
+                    $namaBulan = [
+                        1 => 'Januari',
+                        2 => 'Februari',
+                        3 => 'Maret',
+                        4 => 'April',
+                        5 => 'Mei',
+                        6 => 'Juni',
+                        7 => 'Juli',
+                        8 => 'Agustus',
+                        9 => 'September',
+                        10 => 'Oktober',
+                        11 => 'November',
+                        12 => 'Desember'
+                    ];
+
+                    while ($data = mysqli_fetch_assoc($queryKategori)) {
+                        $totalKategori += $data['jumlah'];
+                    ?>
+                        <tr>
+                            <td><?= $no++; ?></td>
+                            <td>
+                                <?= $namaBulan[(int)$data['bulan']] ?>
+                                <?= $data['tahun'] ?>
+                            </td>
+                            <td>
+                                <?= htmlspecialchars($data['nama_kategori']); ?>
+                            </td>
+                            <td><?= $data['jumlah']; ?></td>
+                        </tr>
+                    <?php } ?>
+
+                    <?php if (mysqli_num_rows($queryKategori) == 0) { ?>
+                        <tr>
+                            <td colspan="4" class="text-center">
+                                Tidak ada data kegiatan.
+                            </td>
+                        </tr>
+                    <?php } ?>
+                </tbody>
+
+                <tfoot>
                     <tr>
-                        <td colspan="2" class="text-center">
-                            Tidak ada data
-                        </td>
+                        <td colspan="3">Total Kegiatan</td>
+                        <td><?= $totalKategori; ?></td>
                     </tr>
-                <?php } ?>
-            </tbody>
-
-            <tfoot>
-                <tr>
-                    <td>Total</td>
-                    <td><?= $totalKategori; ?></td>
-                </tr>
-            </tfoot>
-        </table>
-    </div>
-
-    <!-- Rekap per Status -->
-    <div class="col-lg-6 col-xl-4">
-        <h2 class="h5 fw-bold">Rekap per Status</h2>
-
-        <table class="table table-bordered tabel-rekap">
-            <thead>
-                <tr>
-                    <th>Status</th>
-                    <th>Jumlah</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                <?php
-                $totalStatus = 0;
-
-                while ($data = mysqli_fetch_assoc($queryStatus)) {
-                    $totalStatus += $data['jumlah'];
-                ?>
-                    <tr>
-                        <td><?= htmlspecialchars($data['status']); ?></td>
-                        <td><?= $data['jumlah']; ?></td>
-                    </tr>
-                <?php } ?>
-
-                <?php if (mysqli_num_rows($queryStatus) == 0) { ?>
-                    <tr>
-                        <td colspan="2" class="text-center">
-                            Tidak ada data
-                        </td>
-                    </tr>
-                <?php } ?>
-            </tbody>
-
-            <tfoot>
-                <tr>
-                    <td>Total</td>
-                    <td><?= $totalStatus; ?></td>
-                </tr>
-            </tfoot>
-        </table>
+                </tfoot>
+            </table>
+        </div>
     </div>
 
 
-<!-- REKAP PESERTA PER PERIODE -->
+    <!-- ================================= -->
+    <!-- 2. REKAP PESERTA PER KEGIATAN -->
+    <!-- ================================= -->
 
-<div class="col-lg-6 col-xl-4">
+    <div class="col-12">
+        <h2 class="h5 fw-bold">Rekap Peserta/Kehadiran per Kegiatan</h2>
 
-    <h2 class="h5 fw-bold">Rekap Peserta per Periode</h2>
-
-    <div class="table-responsive">
-
-        <table class="table table-bordered tabel-rekap">
-
-            <thead>
-                <tr>
-                    <th>Periode</th>
-                    <th>Jumlah Peserta</th>
-                    <th>Hadir</th>
-                    <th>Tidak Hadir</th>
-                    <th>Belum</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                <?php
-
-                $namaBulan = [
-                    1 => 'Januari',
-                    2 => 'Februari',
-                    3 => 'Maret',
-                    4 => 'April',
-                    5 => 'Mei',
-                    6 => 'Juni',
-                    7 => 'Juli',
-                    8 => 'Agustus',
-                    9 => 'September',
-                    10 => 'Oktober',
-                    11 => 'November',
-                    12 => 'Desember'
-                ];
-
-                $totalPeserta = 0;
-                $totalHadir = 0;
-                $totalTidakHadir = 0;
-                $totalBelum = 0;
-
-                $adaDataPeserta = false;
-
-                while ($data = mysqli_fetch_assoc($queryPeserta)) {
-
-                    $adaDataPeserta = true;
-
-                    $totalPeserta += $data['jumlah_peserta'];
-                    $totalHadir += $data['hadir'];
-                    $totalTidakHadir += $data['tidak_hadir'];
-                    $totalBelum += $data['belum_hadir'];
-
-                ?>
-
+        <div class="table-responsive">
+            <table class="table table-bordered tabel-rekap">
+                <thead>
                     <tr>
-
-                        <td>
-                            <?= $namaBulan[(int)$data['bulan']] ?>
-                            <?= $data['tahun'] ?>
-                        </td>
-
-                        <td>
-                            <span class="badge text-bg-primary">
-                                <?= $data['jumlah_peserta'] ?>
-                            </span>
-                        </td>
-
-                        <td><?= $data['hadir'] ?></td>
-
-                        <td><?= $data['tidak_hadir'] ?></td>
-
-                        <td><?= $data['belum_hadir'] ?></td>
-
+                        <th>No</th>
+                        <th>Nama Kegiatan</th>
+                        <th>Tanggal</th>
+                        <th>Kategori</th>
+                        <th>Jumlah Peserta</th>
+                        <th>Hadir</th>
+                        <th>Tidak Hadir</th>
+                        <th>Belum</th>
                     </tr>
+                </thead>
 
-                <?php } ?>
+                <tbody>
+                    <?php
+                    $no = 1;
+                    $totalPeserta = 0;
+                    $totalHadir = 0;
+                    $totalTidakHadir = 0;
+                    $totalBelum = 0;
 
-                <?php if (!$adaDataPeserta) { ?>
+                    while ($data = mysqli_fetch_assoc($queryPeserta)) {
 
+                        $totalPeserta += $data['jumlah_peserta'];
+                        $totalHadir += $data['hadir'];
+                        $totalTidakHadir += $data['tidak_hadir'];
+                        $totalBelum += $data['belum_hadir'];
+                    ?>
+                        <tr>
+                            <td><?= $no++; ?></td>
+
+                            <td>
+                                <?= htmlspecialchars($data['nama']); ?>
+                            </td>
+
+                            <td>
+                                <?= date('d-m-Y', strtotime($data['tanggal'])); ?>
+                            </td>
+
+                            <td>
+                                <?= htmlspecialchars($data['nama_kategori']); ?>
+                            </td>
+
+                            <td><?= $data['jumlah_peserta']; ?></td>
+                            <td><?= $data['hadir']; ?></td>
+                            <td><?= $data['tidak_hadir']; ?></td>
+                            <td><?= $data['belum_hadir']; ?></td>
+                        </tr>
+                    <?php } ?>
+
+                    <?php if (mysqli_num_rows($queryPeserta) == 0) { ?>
+                        <tr>
+                            <td colspan="8" class="text-center">
+                                Tidak ada data peserta.
+                            </td>
+                        </tr>
+                    <?php } ?>
+                </tbody>
+
+                <tfoot>
                     <tr>
-                        <td colspan="5" class="text-center">
-                            Tidak ada data peserta.
-                        </td>
+                        <td colspan="4">Total</td>
+                        <td><?= $totalPeserta; ?></td>
+                        <td><?= $totalHadir; ?></td>
+                        <td><?= $totalTidakHadir; ?></td>
+                        <td><?= $totalBelum; ?></td>
                     </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
 
-                <?php } ?>
 
-            </tbody>
+    <!-- ================================= -->
+    <!-- 3. DAFTAR KEGIATAN BERDASARKAN STATUS -->
+    <!-- ================================= -->
 
-            <tfoot>
+    <div class="col-12">
+        <h2 class="h5 fw-bold">Daftar Kegiatan Berdasarkan Status</h2>
 
-                <tr>
-                    <td><strong>Total</strong></td>
+        <div class="table-responsive">
+            <table class="table table-bordered tabel-rekap">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Nama Kegiatan</th>
+                        <th>Tanggal</th>
+                        <th>Jam</th>
+                        <th>Lokasi</th>
+                        <th>Kategori</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
 
-                    <td>
-                        <span class="badge text-bg-primary">
-                            <?= $totalPeserta ?>
-                        </span>
-                    </td>
+                <tbody>
+                    <?php
+                    $no = 1;
 
-                    <td><?= $totalHadir ?></td>
+                    while ($data = mysqli_fetch_assoc($queryStatus)) {
 
-                    <td><?= $totalTidakHadir ?></td>
+                        $warnaStatus = [
+                            'Direncanakan' => 'primary',
+                            'Berlangsung' => 'warning',
+                            'Selesai' => 'success',
+                            'Batal' => 'danger'
+                        ];
 
-                    <td><?= $totalBelum ?></td>
-                </tr>
+                        $warna = $warnaStatus[$data['status']] ?? 'secondary';
+                    ?>
+                        <tr>
+                            <td><?= $no++; ?></td>
 
-            </tfoot>
+                            <td>
+                                <?= htmlspecialchars($data['nama']); ?>
+                            </td>
 
-        </table>
+                            <td>
+                                <?= date('d-m-Y', strtotime($data['tanggal'])); ?>
+                            </td>
 
+                            <td>
+                                <?= htmlspecialchars($data['jam']); ?>
+                            </td>
+
+                            <td>
+                                <?= htmlspecialchars($data['lokasi']); ?>
+                            </td>
+
+                            <td>
+                                <?= htmlspecialchars($data['nama_kategori']); ?>
+                            </td>
+
+                            <td>
+                                <span class="badge text-bg-<?= $warna; ?>">
+                                    <?= htmlspecialchars($data['status']); ?>
+                                </span>
+                            </td>
+                        </tr>
+                    <?php } ?>
+
+                    <?php if (mysqli_num_rows($queryStatus) == 0) { ?>
+                        <tr>
+                            <td colspan="7" class="text-center">
+                                Tidak ada data kegiatan.
+                            </td>
+                        </tr>
+                    <?php } ?>
+                </tbody>
+            </table>
+        </div>
     </div>
 
 </div>
 
-
-</div>
     
   </main>
 </div>

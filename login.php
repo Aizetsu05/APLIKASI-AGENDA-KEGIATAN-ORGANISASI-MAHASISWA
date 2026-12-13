@@ -6,20 +6,9 @@
     <title>Login</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
 rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudfare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
-    <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Login Page</title>
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <script src="periksaidentitas.js"></script>
     
     <style>
         body {
@@ -47,28 +36,29 @@ rel="stylesheet">
   <img src="WhatsApp Image 2026-10-20 at 18.41.41.jpeg" alt="Logo" class="img-fluid" style="max-height: 80px;">
 </div>
         <h2 class="text-center fw-bold"><i class="fas fa-user-lock me-2"></i>Login</h2>
-        <form action="loginForm">
+
+
+       <form method="POST" action="proses_login.php">
             <div class="mb-3">
                 <label for="username" class="form-label">Username</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="fas fa-user"></i></span>
-                    <input type="text" class="form-control" id="username" placeholder="Masukkan username" required>
+                    <input type="text" class="form-control" id="username" name="username" placeholder="Masukkan username" required>
                 </div>
             </div>
             <div class="mb-3">
                 <label for="password" class="form-label">Password</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="fas fa-lock"></i></span>
-                    <input type="password" class="form-control" id="password" placeholder="Masukkan password" required>
+                    <input type="password" class="form-control" id="password" name="password" placeholder="Masukkan password" required>
                 </div>
-            <div class="mb-3">
-        <label for="role" class="form-label">Login Sebagai</label>
-         <select class="form-select" id="role" required>
+          <div class="mb-3">
+    <label for="role" class="form-label">Login Sebagai</label>
+    <select class="form-select" id="role" name="role" required>
         <option value="admin">Admin/Pengurus</option>
         <option value="anggota">Anggota</option>
-        </select>
-        </div>
-            </div>
+    </select>
+</div>
             <div class="mb-3 form-check">
                 <input type="checkbox" class="form-check-input" id="rememberMe">
                 <label class="form-check-label" for="rememberMe">Ingat Saya</label>
@@ -82,7 +72,7 @@ rel="stylesheet">
             <a href="#" class="link-primary text-decoration-none">Lupa Password?</a>
         </p>
         <p class="text-center">
-            Belum punya akun? <a href="pendafrtaran.html" class="link-primary text-decoration-none">Daftar Sekarang</a>
+            Belum punya akun? <a href="pendaftaran.php" class="link-primary text-decoration-none">Daftar Sekarang</a>
         </p>
         <hr>
         <div class="text-center">
