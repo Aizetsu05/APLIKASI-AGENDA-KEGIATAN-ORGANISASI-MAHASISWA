@@ -68,9 +68,6 @@ rel="stylesheet">
                 <i class="fas fa-sign-in-alt me-1"></i> Masuk
             </button>
         </form>
-        <p class="text-center mt-3 mb-1">
-            <a href="#" class="link-primary text-decoration-none">Lupa Password?</a>
-        </p>
         <p class="text-center">
             Belum punya akun? <a href="pendaftaran.php" class="link-primary text-decoration-none">Daftar Sekarang</a>
         </p>

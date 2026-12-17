@@ -7,6 +7,18 @@ $nim = $_POST['nim'];
 $nama = $_POST['nama'];
 $jabatan = $_POST['jabatan'];
 
+// Cek apakah NIM sudah digunakan anggota lain
+$cek = mysqli_query($koneksi, "SELECT * FROM anggota
+    WHERE nim='$nim' AND id_anggota!='$id'");
+
+if (mysqli_num_rows($cek) > 0) {
+    echo "<script>
+        alert('NIM sudah digunakan oleh anggota lain!');
+        window.location.href = 'anggota.php';
+    </script>";
+    exit();
+}
+
 $result = mysqli_query($koneksi, "UPDATE anggota SET
     nim='$nim',
     nama='$nama',

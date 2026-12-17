@@ -156,8 +156,8 @@ $queryAgenda = mysqli_stmt_get_result($stmtAgenda);
 
     <style>
 
-        .navbar {
-    background: linear-gradient(to right, #06e99d, #06e99d);
+       .navbar {
+    background: linear-gradient(to right, #06e99d, #1cd185);
 }
 
 .sidebar {
@@ -284,16 +284,9 @@ $queryAgenda = mysqli_stmt_get_result($stmtAgenda);
 
             <ul class="navbar-nav ms-auto">
 
-                <li class="nav-item">
-                    <a class="nav-link text-white me-2" href="#">
-                        <i class="fas fa-bell"></i>
-                    </a>
-                </li>
-
-
                 <li class="nav-item dropdown">
 
-                    <a class="nav-link dropdown-toggle text-white"
+                    <a class="nav-link dropdown-toggle text-black"
                        href="#"
                        data-bs-toggle="dropdown">
 
@@ -305,23 +298,6 @@ $queryAgenda = mysqli_stmt_get_result($stmtAgenda);
 
 
                     <ul class="dropdown-menu dropdown-menu-end">
-
-    <li>
-        <a class="dropdown-item" href="#">
-            Profil Saya
-        </a>
-    </li>
-
-    <li>
-        <a class="dropdown-item" href="#">
-            Pengaturan
-        </a>
-    </li>
-
-    <li>
-        <hr class="dropdown-divider">
-    </li>
-
     <li>
         <a class="dropdown-item text-danger" href="logout.php">
             Keluar
@@ -368,7 +344,8 @@ $queryAgenda = mysqli_stmt_get_result($stmtAgenda);
             </a>
         </li>
 
- <?php if ($role == 'admin') { ?>
+        <!-- Kategori untuk Admin -->
+         <?php if ($role== 'admin') {?>
 <li class="nav-item">
     <a href="Kategori.php">
         <i class="fas fa-box me-2"></i>
@@ -376,7 +353,6 @@ $queryAgenda = mysqli_stmt_get_result($stmtAgenda);
     </a>
 </li>
 <?php } ?>
-
         <!-- Kegiatan -->
         <li class="nav-item">
             <a href="kegiatan.php">

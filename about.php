@@ -33,9 +33,9 @@ $namaLogin = $_SESSION['nama'] ?? $_SESSION['username'];
         body {
             background-color: #f8f9fa;
         }
-        .navbar {
-            background: linear-gradient(to right, #06e99d, #06e99d);
-        }
+       .navbar {
+    background: linear-gradient(to right, #06e99d, #1cd185);
+}
         .sidebar {
             min-height: calc(100vh - 56px);
             width: 240px;
@@ -89,17 +89,14 @@ $namaLogin = $_SESSION['nama'] ?? $_SESSION['username'];
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link text-white me-2" href="#"><i class="fas fa-bell"></i></a>
+                        <a class="nav-link text-black me-2" href="#"><i></i></a>
                     </li>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle text-white" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <a class="nav-link dropdown-toggle text-black" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="fas fa-user-circle me-1"></i>
                             <?php echo htmlspecialchars($namaLogin); ?>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                            <li><a class="dropdown-item" href="#">Profil Saya</a></li>
-                            <li><a class="dropdown-item" href="#">Pengaturan</a></li>
-                            <li><hr class="dropdown-divider"></li>
+                        <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item text-danger" href="logout.php">Keluar</a></li>
                         </ul>
                     </li>

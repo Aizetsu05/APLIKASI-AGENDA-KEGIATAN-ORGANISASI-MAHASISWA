@@ -5,6 +5,17 @@ $nim = $_POST['nim'];
 $nama = $_POST['nama'];
 $jabatan = $_POST['jabatan'];
 
+// Cek apakah NIM sudah terdaftar
+$cek = mysqli_query($koneksi, "SELECT * FROM anggota WHERE nim = '$nim'");
+
+if (mysqli_num_rows($cek) > 0) {
+    echo "<script>
+        alert('NIM sudah terdaftar!');
+        window.location.href = 'anggota.php';
+    </script>";
+    exit();
+}
+
 $input = mysqli_query($koneksi, "INSERT INTO anggota (nim, nama, jabatan) 
 VALUES ('$nim', '$nama', '$jabatan')") or die(mysqli_error($koneksi)
 );
