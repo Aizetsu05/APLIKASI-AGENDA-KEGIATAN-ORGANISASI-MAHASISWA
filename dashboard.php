@@ -84,22 +84,7 @@ elseif ($role == 'anggota') {
         $jumlahKegiatan = $dataJumlah['total'] ?? 0;
 
 
-        // Jumlah kegiatan sebagai PIC
-$sqlPIC = "
-    SELECT COUNT(*) AS total
-    FROM kegiatan
-    WHERE id_pic = ?
-    AND status != 'Batal'
-";
-
-$stmtPIC = mysqli_prepare($koneksi, $sqlPIC);
-mysqli_stmt_bind_param($stmtPIC, "i", $idAnggota);
-mysqli_stmt_execute($stmtPIC);
-
-$hasilPIC = mysqli_stmt_get_result($stmtPIC);
-$dataPIC = mysqli_fetch_assoc($hasilPIC);
-
-$jumlahPIC = $dataPIC['total'] ?? 0;
+       
 
         // Agenda kegiatan yang diikuti
         $sqlAgenda = "
@@ -487,41 +472,7 @@ $queryAgenda = mysqli_stmt_get_result($stmtAgenda);
                 </div>
 
             </div>
-            <?php if ($role == 'anggota') { ?>
-
-    <div class="col-md-6 col-lg-4">
-
-        <div class="card card-jumlah shadow-sm">
-
-            <div class="card-body d-flex align-items-center justify-content-between">
-
-                <div>
-
-                    <p class="text-muted mb-1">
-                        Jumlah Kegiatan sebagai PIC
-                    </p>
-
-                    <h2 class="fw-bold mb-0">
-                        <?= $jumlahPIC; ?>
-                    </h2>
-
-                    <small class="text-muted">
-                        Total kegiatan yang menjadi tanggung jawabmu
-                    </small>
-
-                </div>
-
-                <div class="icon-jumlah">
-                    <i class="fas fa-user-check"></i>
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-<?php } ?>
+           
 
         </div>
 

@@ -202,20 +202,24 @@ if (!$peserta) {
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     
                     
-                    <div class="d-flex gap-2">
-                        <input type="text" id="cariPeserta" class="form-control" placeholder="Cari nama">
-                        <select class="form-select" id="filterStatus" style="width: 170px;">
-                            <option value="">Semua Status</option>
-                            <option value="Hadir">Hadir</option>
-                            <option value="Tidak Hadir">Tidak Hadir</option>
-                            <option value="Belum">Belum</option>
-                        </select>
-                     <button class="btn btn-primary text-nowrap"
-                     data-bs-toggle="modal" data-bs-target="#modalTambahPeserta">
-                     <i class="fas fa-plus me-1"></i> Tambah Peserta
-                    </button>
-                </div>
-                </div>
+                   <div class="d-flex gap-2 w-100 align-items-center">
+
+    <input type="text" id="cariPeserta" class="form-control"
+        placeholder="Cari nama" style="width: 230px;">
+
+    <select class="form-select" id="filterStatus" style="width: 170px;">
+        <option value="">Semua Status</option>
+        <option value="Hadir">Hadir</option>
+        <option value="Tidak Hadir">Tidak Hadir</option>
+        <option value="Belum">Belum</option>
+    </select>
+
+    <button class="btn btn-primary text-nowrap ms-auto"
+        data-bs-toggle="modal" data-bs-target="#modalTambahPeserta">
+        <i class="fas fa-plus me-1"></i> Tambah Peserta
+    </button>
+
+</div>
 
                 <div class="card-body p-0">
                     <div class="table-responsive">

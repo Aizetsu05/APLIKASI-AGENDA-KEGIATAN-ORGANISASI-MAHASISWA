@@ -329,9 +329,9 @@ while ($data = mysqli_fetch_assoc($query))  {
         $anggota = mysqli_query($koneksi, "SELECT * FROM anggota");
         while ($a = mysqli_fetch_assoc($anggota)) {
         ?>
-            <option value="<?php echo $a['id_anggota']; ?>">
-                <?php echo htmlspecialchars($a['nama']); ?>
-            </option>
+    <option value="<?php echo $a['id_anggota']; ?>">
+        <?php echo htmlspecialchars($a['nama'] . ' - ' . $a['jabatan']); ?>
+    </option>
         <?php } ?>
     </select>
 </div>
@@ -423,9 +423,9 @@ while ($data = mysqli_fetch_assoc($query))  {
                                 while ($a = mysqli_fetch_assoc($anggota)) {
                                 ?>
                                     <option value="<?php echo $a['id_anggota']; ?>">
-                                        <?php echo htmlspecialchars($a['nama']); ?>
+                                         <?php echo htmlspecialchars($a['nama'] . ' - ' . $a['jabatan']); ?>
                                     </option>
-                                <?php } ?>
+                                    <?php } ?>
                             </select>
                         </div>
 
